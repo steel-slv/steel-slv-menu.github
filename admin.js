@@ -9,7 +9,7 @@ const menuTable=()=>brand==="slv"?"slv_menu":"steel_menu";
 const cat=()=>menu.find(c=>c.id===catId);
 const item=()=>cat()?.items.find(i=>i.id===itemId);
 function mark(){dirty=true;state();}
-function state(){ $("publish").disabled=!authorized||!dirty||busy;$("state").textContent=dirty?"Unpublished changes — customers still see the last published version.":"All saved • Revision "+revision; }
+function state(){ $("publish").disabled=!authorized||!dirty||busy;$("state").textContent=dirty?"Unpublished changes — click Publish to save them to the live menu.":"All saved • Revision "+revision; }
 const make=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el;};
 const slug=(value)=>String(value||"item").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,50)||"item";
 const uid=(value)=>slug(value)+"-"+crypto.randomUUID().slice(0,8);
@@ -40,8 +40,8 @@ await loadMenu();$("editor").hidden=false;
 }
 async function loadMenu(){
 const {data,error}=await client.from(menuTable()).select("data,revision").eq("id",1).single();
-if(error)throw error;if(!window.STEEL_BACKEND_PUBLIC.valid(window.STEEL_BACKEND_PUBLIC.normalize(data.data)))throw new Error("The backend menu is invalid. Check setup.sql.");
-menu=window.STEEL_BACKEND_PUBLIC.normalize(data.data);revision=data.revision;catId=menu[0]?.id||null;itemId=null;dirty=false;render();
+if(error)throw error;const selectedMenu=window.STEEL_BACKEND_PUBLIC.chooseMenu(data,brand);if(!selectedMenu)throw new Error("The backend menu is invalid. Check setup.sql.");
+menu=selectedMenu;revision=data.revision;catId=menu[0]?.id||null;itemId=null;dirty=JSON.stringify(menu)!==JSON.stringify(window.STEEL_BACKEND_PUBLIC.normalize(data.data));render();
 }
 async function init(){
 if(!config.url||!config.publishableKey){$("setup").hidden=false;return;}

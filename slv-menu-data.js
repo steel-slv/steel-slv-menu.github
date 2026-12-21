@@ -1,6 +1,6 @@
 // SLV Pizzeria menu. Prices are in OMR. The owner confirmed the shared order number.
 window.SLV_CONFIG={whatsappNumber:"96872803556"};
-window.SLV_MENU=[
+window.SLV_MENU = [
   {
     "id": "pizza",
     "en": "Pizza",
@@ -47,7 +47,7 @@ window.SLV_MENU=[
         "en": "Levante Pizza",
         "ar": "بيتزا ليفانتي",
         "price": 5.5,
-        "image": "Pictures1/.jpeg",
+        "image": "",
         "sampleImage": false,
         "description": {
           "en": "Musakhan chicken, caramelised onion, sumac, mozzarella.",
@@ -59,7 +59,7 @@ window.SLV_MENU=[
         "en": "Short Ribs Pizza",
         "ar": "بيتزا شورت ريبس",
         "price": 5.6,
-        "image": "Pictures1/.jpeg",
+        "image": "",
         "sampleImage": false,
         "description": {
           "en": "Caramelised onion, provolone, short ribs.",
@@ -71,7 +71,7 @@ window.SLV_MENU=[
         "en": "Spicy Pepperoni Pizza",
         "ar": "بيتزا بيبروني حارة",
         "price": 4.7,
-        "image": "Pictures1/.jpeg",
+        "image": "Pictures1/spicy pepperoni pizza.jpg",
         "sampleImage": false,
         "description": {
           "en": "Tomato sauce, beef pepperoni, hot honey.",
@@ -121,7 +121,7 @@ window.SLV_MENU=[
         "en": "Arrabbiata Burrata Pasta",
         "ar": "باستا أرابياتا بوراتا",
         "price": 4.6,
-        "image": "Pictures1/arrabbiata burrata pasta(1).jpeg",
+        "image": "Pictures1/arrabbiata burrata pasta.jpg",
         "sampleImage": false,
         "description": {
           "en": "Spicy tomato sauce, garlic, burrata, basil.",
@@ -133,7 +133,7 @@ window.SLV_MENU=[
         "en": "Rigatoni Truffle Pasta",
         "ar": "باستا ريغاتوني بالترافل",
         "price": 6.2,
-        "image": "Pictures/rigatoni truffle pasta.jpeg",
+        "image": "Pictures1/rigatoni truffle pasta.jpeg",
         "sampleImage": false,
         "description": {
           "en": "Rigatoni, truffle sauce, Parmesan, mushrooms.",
@@ -145,7 +145,7 @@ window.SLV_MENU=[
         "en": "Pesto Chicken Pasta",
         "ar": "باستا دجاج بالبيستو",
         "price": 5.2,
-        "image": "Pictures1/.jpeg",
+        "image": "",
         "sampleImage": false,
         "description": {
           "en": "Spaghetti, pesto sauce, chicken.",
@@ -157,7 +157,7 @@ window.SLV_MENU=[
         "en": "Fettuccine Chicken Pasta",
         "ar": "باستا فيتوتشيني بالدجاج",
         "price": 5.3,
-        "image": "Pictures1/.jpeg",
+        "image": "",
         "sampleImage": false,
         "description": {
           "en": "Fettuccine, pink sauce, marinated chicken, Parmesan.",
@@ -207,7 +207,7 @@ window.SLV_MENU=[
         "en": "Passion Fruit",
         "ar": "باشن فروت",
         "price": 2.4,
-        "image": "Pictures1/.jpeg",
+        "image": "",
         "sampleImage": false,
         "description": {
           "en": "Tropical passion fruit refresher.",
@@ -219,7 +219,7 @@ window.SLV_MENU=[
         "en": "Lemon Mint",
         "ar": "ليمون ونعناع",
         "price": 2.2,
-        "image": "Pictures/.jpeg",
+        "image": "",
         "sampleImage": false,
         "description": {
           "en": "Freshly squeezed lemon & mint.",
@@ -231,7 +231,7 @@ window.SLV_MENU=[
         "en": "Soft Drink",
         "ar": "مشروب غازي",
         "price": 0.7,
-        "image": "Pictures1/.jpeg",
+        "image": "",
         "sampleImage": false,
         "description": {
           "en": "Chilled carbonated soft drink.",
@@ -243,7 +243,7 @@ window.SLV_MENU=[
         "en": "Soft Drink Zero",
         "ar": "مشروب غازي زيرو",
         "price": 0.7,
-        "image": "Pictures1/.jpeg",
+        "image": "",
         "sampleImage": false,
         "description": {
           "en": "Chilled carbonated soft drink, no sugar.",
