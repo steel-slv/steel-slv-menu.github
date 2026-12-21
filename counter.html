@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b0b0c">
+<title>Steel &amp; SLV | Waiter Counter</title>
+<link rel="stylesheet" href="counter.css">
+<script defer src="backend-config.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="counter.js"></script>
+</head><body>
+<header class="top"><div class="brand"><img src="assets/steel-logo.webp" alt="Steel"><span class="brand-divider"></span><img src="assets/slv/slv-logo.webp" alt="SLV Pizzeria"></div><div class="nav"><a href="admin.html">Menu editor</a><button id="logout" hidden>Sign out</button></div></header>
+<main>
+<section id="setup" class="panel" hidden><h1>Connect the counter</h1><p>Complete backend/SETUP.txt and add your Supabase project URL and public key in backend-config.js.</p></section>
+<section id="login-panel" class="panel login" hidden>
+<h1>Staff sign in</h1><p>Open the waiter-call dashboard for both brands.</p>
+<form id="login"><label>Email<input type="email" id="email" autocomplete="username" required></label><label>Password<input type="password" id="password" autocomplete="current-password" required></label><button type="submit" class="primary">Sign in</button></form>
+</section>
+<p id="message" role="status" aria-live="polite"></p>
+<section id="dashboard" hidden>
+<div class="heading"><div><h1>Waiter requests</h1><p id="connection" class="connection">Connecting…</p></div><div class="controls"><button id="enable-audio" class="primary">Enable bell &amp; voice</button><button id="test-audio" disabled>Test audio</button><button id="refresh">Refresh</button></div></div>
+<div class="stats"><div class="stat"><span>Waiting</span><strong id="waiting-count">0</strong></div><div class="stat"><span>Accepted</span><strong id="accepted-count">0</strong></div></div>
+<div class="filters" role="group" aria-label="Filter brands"><button data-filter="all" aria-pressed="true">All brands</button><button data-filter="steel" aria-pressed="false">Steel</button><button data-filter="slv" aria-pressed="false">SLV</button></div>
+<div id="requests" class="requests" aria-live="polite"></div><div id="empty" class="empty" hidden>No active waiter requests.</div>
+<p class="help">Keep this page open and the device awake during service. Enable audio once at the counter. Pending calls repeat approximately every 45 seconds until accepted. Use one voice-enabled counter to avoid duplicate announcements.</p>
+</section>
+</main>
+</body></html>

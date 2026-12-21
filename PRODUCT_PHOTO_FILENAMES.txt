@@ -1,0 +1,75 @@
+STEEL MENU — PRODUCT PHOTO FILENAMES
+
+Place your WebP photos inside assets/products/ using these exact filenames.
+For JPG, update image path in menu-data.js.
+
+SIGNATURE
+Steel Frappuccino : steel-frappuccino.webp
+Affogato : affogato.webp
+Creamy Espresso : creamy-espresso.webp
+
+HOT
+Spanish Latte : hot-spanish-latte.webp
+Americano : americano.webp
+Cafe Latte : cafe-latte.webp
+Flat White : flat-white.webp
+Piccolo : piccolo.webp
+Cortado : cortado.webp
+Cappuccino : cappuccino.webp
+Espresso : espresso.webp
+
+COLD
+Spanish Latte : cold-spanish-latte.webp
+Ice Americano : ice-americano.webp
+Espresso Foam : espresso-foam.webp
+Ice Latte : ice-latte.webp
+Salted Caramel Latte : salted-caramel-latte.webp
+Caramel Latte : caramel-latte.webp
+White Mocha Latte : white-mocha-latte.webp
+Matcha : matcha.webp
+Dream Matcha : dream-matcha.webp
+Steel Dirty Matcha : steel-dirty-matcha.webp
+Coconut Espresso : coconut-espresso.webp
+Salted Vanilla Cream : salted-vanilla-cream.webp
+
+MANUAL BREW
+V60 : v60.webp
+Chemex : chemex.webp
+
+DRIP COFFEE
+Cold Drip : cold-drip.webp
+
+NON-COFFEE
+Hot Chocolate : hot-chocolate.webp
+Hibiscus : hibiscus.webp
+Peach Iced Tea : peach-iced-tea.webp
+Passion Iced Tea : passion-iced-tea.webp
+Very Berry Iced Tea : very-berry-iced-tea.webp
+Passion Flower : passion-flower.webp
+Watermelon Lemonade : watermelon-lemonade.webp
+Mango Pineapple Lemonade : mango-pineapple-lemonade.webp
+Brazilian Lemon Mint : brazilian-lemon-mint.webp
+Orange Juice : orange-juice.webp
+
+DESSERT
+Caramelt : caramelt.webp
+Pista Krunch : pista-krunch.webp
+Triple Chocolate : triple-chocolate.webp
+San Sebastian : san-sebastian.webp
+Opera Tiramisu : opera-tiramisu.webp
+Malva Pudding : malva-pudding.webp
+Chocolate Mousse : chocolate-mousse.webp
+Banana Peanut Butter Cake : banana-peanut-butter-cake.webp
+Coconut Cake : coconut-cake.webp
+
+STEEL COOKIES
+Nutella Sea Salt : nutella-sea-salt.webp
+Chocolate Truffle : chocolate-truffle.webp
+
+ALL DAY
+Acai : acai.webp
+Acai Smoothie : acai-smoothie.webp
+
+WATER
+Sparkling Water : sparkling-water.webp
+Steel Water : steel-water.webp

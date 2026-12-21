@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#080808" />
+<meta name="description" content="Explore the SLV Pizzeria menu." />
+<title>SLV Pizzeria — Menu</title>
+<link rel="icon" href="assets/slv/slv-logo.webp" type="image/png" />
+<link rel="stylesheet" href="style.css" />
+<script defer src="slv-menu-data.js"></script>
+<script defer src="backend-config.js"></script>
+<script defer src="backend-public.js"></script>
+<script defer src="script.js"></script>
+<script defer src="waiter.js"></script>
+</head>
+<body data-brand="slv">
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#" aria-label="SLV Pizzeria home"><img class="slv-small-logo" src="assets/slv/slv-logo.webp" alt="SLV Pizzeria"/></a>
+    <div class="top-actions">
+      <button type="button" id="header-cart" class="header-cart" aria-label="Open order">Order <span id="header-count">0</span></button>
+      <div class="language" role="group" aria-label="Menu language">
+        <button type="button" class="lang-btn is-selected" data-language="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" data-language="ar" aria-pressed="false" lang="ar">عربي</button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="hero" aria-label="SLV Pizzeria">
+ <div class="hero-art slv-hero-art" aria-hidden="true">
+	 <video autoplay muted loop playsinline>
+        <source src="Pictures/slv an.mp4" type="video/mp4">
+    </video>
+	</div>
+<div class="hero-center">
+    
+    <a class="brand-menu-switch" id="brand-menu-switch" href="index.html">Back to Steel Menu <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="hero-edge"></div>
+</section>
+<section class="front-order" aria-label="Order service">
+  <div class="front-order-inner">
+    <div class="front-order-title">
+      <h2 id="front-order-title">Place your order</h2>
+      <p id="front-order-subtitle">Choose table or car service</p>
+    </div>
+    <fieldset class="front-service">
+      <legend id="front-service-label" class="sr-only">Service</legend>
+      <div class="service-picker front-picker">
+        <label><input id="front-table" type="radio" name="front-service" value="table" checked><span id="front-table-label">Table order</span></label>
+        <label><input id="front-car" type="radio" name="front-service" value="car"><span id="front-car-label">Car order</span></label>
+      </div>
+    </fieldset>
+    <div class="front-location-wrap">
+      <label class="sr-only" for="front-location" id="front-location-label">Table number</label>
+      <input id="front-location" class="front-location" type="text" maxlength="35" placeholder="Table number">
+    </div>
+    <div class="front-order-summary">
+      <span id="front-count" aria-live="polite">0 items</span>
+      <strong id="front-total">0.000 OMR</strong>
+    </div>
+    <button type="button" class="front-view" id="front-view">View order <span aria-hidden="true">↗</span></button>
+  </div>
+  <div class="waiter-strip">
+    <button type="button" id="call-waiter" class="call-waiter">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span id="call-waiter-label">Call waiter</span>
+    </button>
+    <p id="waiter-status" role="status" aria-live="polite">Enter your table number to request service.</p>
+  </div>
+</section>
+<main id="menu" class="menu-shell">
+  <div class="menu-heading">
+    <div class="menu-heading-copy">
+      <h1 id="heading">The Menu</h1>
+      <p lang="ar" id="heading-ar" dir="rtl">قائمة الطعام</p>
+    </div>
+    <div class="menu-heading-actions">
+      <label class="search" for="search-input">
+        <span class="search-icon" aria-hidden="true"></span>
+        <input id="search-input" type="search" placeholder="Search menu" autocomplete="off" />
+        <button id="clear-search" type="button" title="Clear search" aria-label="Clear search" hidden>×</button>
+      </label>
+      <span id="currency" class="currency">Prices in OMR</span>
+    </div>
+  </div>
+  <div class="category-wrap">
+    <nav id="categories" class="categories" aria-label="Menu categories"></nav>
+  </div>
+  <p id="menu-backup-notice" class="sample-photo-notice" hidden>Live menu unavailable — showing backup prices. Confirm availability and pricing with SLV before ordering.</p>
+  <p id="sample-photo-notice" class="sample-photo-notice" hidden>Product images are illustrative.</p>
+  <p id="results" class="results" aria-live="polite" hidden></p>
+  <div id="menu-grid" class="menu-grid"></div>
+  <div id="empty" class="empty" hidden>
+    <h2 id="empty-title">Nothing found</h2><p id="empty-message">Try another item or category.</p>
+    <button id="reset" type="button">Show full menu</button>
+  </div>
+  <noscript><p>Please enable JavaScript to view the menu.</p></noscript>
+</main>
+<footer class="footer">
+  <img class="slv-small-logo" src="assets/slv/slv-logo.webp" alt="SLV Pizzeria" />
+  <a href="index.html">Steel Menu ↗</a>
+  <button type="button" id="back-top">Back to top ↑</button>
+</footer>
+<dialog id="photo-dialog" aria-labelledby="photo-title">
+  <button class="close-photo" type="button" aria-label="Close photo">×</button>
+  <img id="photo-image" alt="" />
+  <div class="photo-info">
+    <h2 id="photo-title"></h2>
+    <p id="photo-ar" lang="ar" dir="rtl"></p>
+    <p id="photo-description" hidden></p>
+    <strong id="photo-price"></strong>
+    <button type="button" id="photo-add" class="order-primary">+ Add to order</button>
+  </div>
+</dialog>
+<div class="order-dock" id="order-dock">
+  <button class="dock-button" id="dock-open" type="button">
+    <span class="dock-meta"><span id="dock-count">0 items</span><strong id="dock-total">0.000 OMR</strong></span>
+    <span id="dock-action">View order →</span>
+  </button>
+</div>
+<p id="order-toast" class="order-toast" role="status" aria-live="polite" hidden></p>
+<dialog id="order-dialog" class="order-dialog" aria-labelledby="order-title">
+  <header class="order-header"><div><h2 id="order-title">Your order</h2><p id="order-subtitle">Review items and select your service.</p></div><button class="order-close" id="order-close" type="button" aria-label="Close order">×</button></header>
+  <div class="order-content">
+    <div id="cart-items" class="cart-items"></div>
+    <div id="cart-empty" class="cart-empty">Your order is empty.</div>
+    <form id="order-form">
+      <fieldset class="order-fieldset">
+        <legend id="service-label">Choose your service</legend>
+        <div class="service-picker">
+          <label><input type="radio" name="service" value="table" checked /><span id="service-table">Table order</span></label>
+          <label><input type="radio" name="service" value="car" /><span id="service-car">Car order</span></label>
+        </div>
+      </fieldset>
+      <label class="order-label" for="order-name" id="name-label">Customer name (optional)</label>
+      <input class="order-input" id="order-name" type="text" autocomplete="name" maxlength="60" placeholder="Your name" />
+      <label class="order-label" for="order-location" id="location-label">Table number</label>
+      <input class="order-input" id="order-location" type="text" required maxlength="35" placeholder="Enter table number" />
+      <label class="order-label" for="order-note" id="note-label">Additional notes (optional)</label>
+      <textarea class="order-input" id="order-note" maxlength="300" rows="2" placeholder="Any special requests"></textarea>
+      <div class="order-total"><span id="total-label">Total</span><strong id="order-total">0.000 OMR</strong></div>
+      <p id="order-error" class="order-error" role="alert" hidden></p>
+      <button class="order-primary whatsapp-submit" id="whatsapp-submit" type="submit"><span id="whatsapp-label">Submit order via WhatsApp</span><span aria-hidden="true">↗</span></button>
+      <p class="order-disclaimer" id="order-disclaimer">WhatsApp opens with your order. Send the message to confirm with the café.</p>
+    </form>
+  </div>
+</dialog>
+</body>
+</html>
