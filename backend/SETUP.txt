@@ -1,0 +1,61 @@
+STEEL + SLV — CONNECT YOUR LIVE SYSTEM
+
+This source package is for GitHub Pages, with Supabase providing shared server-side
+storage, staff authentication and real-time waiter calls. No live Supabase account
+is connected yet. Do not publish secret keys in a public GitHub project.
+
+1. Create a Supabase project (or use your existing Steel project).
+2. In SQL Editor, run backend/setup.sql. This creates/seeds both brand menus
+   and the waiter-call system. Existing published Steel/SLV rows are preserved;
+   review your old published menu after connecting.
+3. In Authentication > Users, create your staff user(s) with secure passwords.
+   Do not enable public staff registration. In SQL Editor, run the statements
+   in backend/authorize-staff.sql after replacing the placeholder with each
+   exact staff email. Verify the email appears in the result.
+4. In Project Settings / API Keys, copy your project URL and PUBLIC publishable
+   key (or the legacy anon key) into backend-config.js. Never use a service-role
+   key or a secret key in this website.
+5. Upload the website files to your existing GitHub repository. Keep your
+   existing assets/ and backend files; merge the new assets/slv/slv-logo.webp.
+   The supplied menu-data.js is the local Steel backup; slv-menu-data.js is the
+   local SLV backup. Both use the confirmed number 96872803556.
+6. Open admin.html. Sign in with an authorized staff account. Choose Steel or
+   SLV, edit categories/items, photos, prices, descriptions and availability.
+   Apply changes to the form, then Publish changes. Customers receive the
+   updated menu on refresh. Sign out when finished.
+7. Open counter.html on a dedicated staff computer/tablet. Sign in, click
+   Enable bell & voice, then Test audio. Leave the browser open and the device
+   awake, volume on. Use one voice-enabled counter to avoid duplicate calls.
+8. From a DIFFERENT device, open index.html or slv.html, select Table order,
+   enter a table number 1–100 and press Call waiter. Confirm the message says
+   the request was sent and the counter receives it with the correct brand
+   and table. Accept it and mark completed. Repeat using Car order: waiter
+   calls are for table service only. Test both menus, order quantities,
+   WhatsApp message and photos before replacing your live site.
+
+QR CODES (optional)
+Use your actual deployed URL followed by ?table=1, ?table=2 etc.
+For example: YOUR-PAGES-URL/index.html?table=5
+The QR pre-fills table 5; switching between brand menus preserves the table
+and language. A public QR link is not proof of physical presence. Server-side
+deduplication limits repeat calls per brand/table, but anyone with the URL
+could request a valid table; use controlled QR tokens / CAPTCHA for a stricter
+public deployment if abuse becomes a problem.
+
+LIMITATIONS
+- Requires Internet, Supabase project and correct public configuration.
+- Free-plan usage and service availability are subject to provider limits.
+- Counter audio requires browser support and a staff click to enable. The
+  dashboard still shows requests visually if sound is blocked. Test on the
+  actual counter device. Browser sleeping or closing stops announcements.
+- If realtime disconnects, the dashboard polls every 6 seconds.
+- Existing Steel photo paths and original banner video reference are kept.
+  Three incomplete placeholder paths were cleared to avoid broken image
+  references. Actual Steel images/video/fonts were not attached; keep assets.
+- SLV PDF contains no product photographs. Menu items have no fabricated
+  photos; use the editor to add them. Arabic descriptions are translated.
+- Data published in Supabase is authoritative online; update the local backup
+  files too if you want fallback prices to reflect later remote changes.
+- Orders are still sent via WhatsApp; customer must press Send.
+- Existing live projects: this script does not delete legacy policies. Review
+  that any previous policies restrict admin access to authorized users.
