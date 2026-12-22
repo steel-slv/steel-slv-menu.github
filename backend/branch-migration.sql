@@ -141,7 +141,7 @@ grant execute on function public.cafe_set_waiter_status_at_branch(text,bigint,te
 -- never infer a location for a branchless waiter call.
 create or replace function public.cafe_call_waiter(p_brand text,p_table integer)
 returns text language plpgsql security definer set search_path=''
-as $ begin raise exception 'Select a branch first. Refresh the menu page.'; end; $;
+as $$ begin raise exception 'Select a branch first. Refresh the menu page.'; end; $$;
 revoke all on function public.cafe_call_waiter(text,integer) from public,anon,authenticated;
 grant execute on function public.cafe_call_waiter(text,integer) to anon,authenticated;
 
