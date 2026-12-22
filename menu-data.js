@@ -72,6 +72,6 @@ window.STEEL_MENU = [
   ]},
   {id:"water", en:"Water", ar:"مياه", items:[
     {id:"sparkling-water", en:"Sparkling Water", ar:"مياه غازية", price:0.6, image:"assets/products/sparkling-water.webp", sampleImage:true},
-    {id:"steel-water", en:"Steel Water", ar:"مياه ستيل", price:0.6, image:"assets/products//steel-water.webp", sampleImage:true}
+    {id:"steel-water", en:"Steel Water", ar:"مياه ستيل", price:0.6, image:"assets/products/steel-water.webp", sampleImage:true}
   ]}
 ];
