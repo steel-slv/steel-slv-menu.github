@@ -4,10 +4,10 @@
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b0b0c">
 <title>Steel &amp; SLV | Waiter Counter</title>
 <link rel="icon" href="assets/icons/steel-favicon.png" type="image/png">
-<link rel="stylesheet" href="counter.css">
+<link rel="stylesheet" href="counter.css?v=branches1">
 <script defer src="backend-config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="counter.js"></script>
+<script defer src="counter.js?v=branches1"></script>
 </head><body>
 <header class="top"><div class="brand"><img src="Pictures/steel-app-icon-192.png" alt="Steel"><span class="brand-divider"></span><img src="assets/slv/slv-logo.webp" alt="SLV Pizzeria"></div><div class="nav"><a href="admin.html">Menu editor</a><button id="logout" hidden>Sign out</button></div></header>
 <main>
@@ -17,6 +17,7 @@
 <form id="login"><label>Email<input type="email" id="email" autocomplete="username" required></label><label>Password<input type="password" id="password" autocomplete="current-password" required></label><button type="submit" class="primary">Sign in</button></form>
 </section>
 <p id="message" role="status" aria-live="polite"></p>
+<section id="branch-panel" class="panel branch-counter" hidden><h2 id="counter-branch-title">Choose counter branch</h2><nav id="counter-branch-options" class="counter-branch-options" aria-label="Assigned branches"></nav></section>
 <section id="dashboard" hidden>
 <div class="heading"><div><h1>Waiter requests</h1><p id="connection" class="connection">Connecting…</p></div><div class="controls"><button id="enable-audio" class="primary">Enable bell &amp; voice</button><button id="test-audio" disabled>Test audio</button><button id="refresh">Refresh</button></div></div>
 <div class="stats"><div class="stat"><span>Waiting</span><strong id="waiting-count">0</strong></div><div class="stat"><span>Accepted</span><strong id="accepted-count">0</strong></div></div>

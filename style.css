@@ -257,3 +257,11 @@ body[data-brand=slv] .item-visual::before{background:url("assets/slv/slv-logo.we
 #waiter-status[data-state=success]{color:#a6d6b7}#waiter-status[data-state=error]{color:#f9b0ab}
 @media(max-width:850px){.waiter-strip{padding-inline:25px}}
 @media(max-width:640px){.waiter-strip{padding:0 16px 15px;gap:11px}.brand-menu-switch{padding:10px 18px}.slv-hero-logo{max-height:136px}.call-waiter{padding:9px 12px}.hero-center{gap:15px}}
+
+/* Branch routing: the branch is explicit and remains visible above the ordering controls. */
+.branch-bar{background:#101010;border-top:1px solid #282828;border-bottom:1px solid #292929;padding:16px max(4%,18px);display:flex;align-items:center;justify-content:center}
+.branch-bar-inner{width:min(100%,1320px);display:flex;align-items:center;gap:18px;justify-content:space-between;flex-wrap:wrap}
+.branch-bar-copy{display:flex;flex-direction:column;gap:4px;min-width:170px}.branch-bar-copy strong{font-size:14px;color:#eee;letter-spacing:.06em}.branch-bar-copy p{font-size:12px;color:#a6a6a6;margin:0}
+.branch-choices{display:flex;flex-wrap:wrap;gap:8px}.branch-choice{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:#d8d8d8;background:#1c1c1c;border:1px solid #444;border-radius:5px;min-height:40px;padding:9px 17px;font-size:13px;font-weight:600;transition:background .2s}
+.branch-choice:hover,.branch-choice:focus-visible{background:#303030;border-color:#d8d8d8}.branch-choice.is-active{color:#101010;background:#dadcde;border-color:#dadcde;pointer-events:none}
+@media(max-width:640px){.branch-bar{padding:12px 16px}.branch-bar-inner{gap:10px}.branch-bar-copy{width:100%}.branch-choices{width:100%}.branch-choice{flex:1;min-width:92px}}

@@ -2,10 +2,10 @@
   "use strict";
   const isSlv = document.body.dataset.brand==="slv";
   const brand = isSlv ? "slv" : "steel";
-  const remoteMenu = window.STEEL_BACKEND_PUBLIC ? await window.STEEL_BACKEND_PUBLIC.load(brand) : null;
+  const [activeBranch,remoteMenu] = await Promise.all([window.CAFE_BRANCHES?.ready || Promise.resolve(null),window.STEEL_BACKEND_PUBLIC ? window.STEEL_BACKEND_PUBLIC.load(brand) : Promise.resolve(null)]);
   const sourceMenu = remoteMenu || (isSlv ? window.SLV_MENU : window.STEEL_MENU) || [];
   const menu = sourceMenu.map(c=>({...c,items:c.items.filter(i=>i.available!==false)})).filter(c=>c.items.length);
-  const cartKey = brand+"-menu-cart-v2";
+  const cartKey = activeBranch ? brand+"-menu-cart-v3-"+activeBranch.id : null;
   const $ = id => document.getElementById(id);
   const grid = $("menu-grid"), categories = $("categories"), input = $("search-input");
   const dialog = $("photo-dialog");
@@ -26,7 +26,7 @@
   const catalog = new Map(menu.flatMap(cat=>cat.items.map(item=>[item.id,{...item,category:cat}])));
   const cart = new Map();
   let lastOrderButton=null, activePhotoItem=null, toastTimer=null;
-  const phone=String((isSlv ? window.SLV_CONFIG : window.STEEL_CONFIG)?.whatsappNumber||"").replace(/[^0-9]/g,"");
+  const phone=window.CAFE_BRANCHES?.phone(brand)||"";
   const validPhone=/^[1-9]\d{7,14}$/.test(phone);
   const orderCopy={
     en:{order:"Order",title:"Your order",subtitle:"Review items and select your service.",empty:"Your order is empty.",service:"Choose your service",table:"Table order",car:"Car order",name:"Customer name (optional)",namePh:"Your name",tableNumber:"Table number",tablePh:"Enter table number",carNumber:"Car plate / number",carPh:"Enter car plate or number",note:"Additional notes (optional)",notePh:"Any special requests",total:"Total",submit:"Submit order via WhatsApp",disclaimer:"WhatsApp opens with your order. Send the message to confirm with the café.",add:"+ Add",addOrder:"+ Add to order",view:"View order →",items:n=>n+" item"+(n===1?"":"s"),added:i=>i.en+" added to your order",close:"Close order",inc:"Increase quantity",dec:"Decrease quantity",missing:"Enter the table or car number.",noNumber:"Ordering number is not configured.",cartEmpty:"Add at least one item before submitting.",photo:"View photo"},
@@ -37,8 +37,9 @@
   const totalBaisa = () => [...cart].reduce((sum,[id,q])=>sum+units(catalog.get(id).price)*q,0);
   const totalCount = () => [...cart.values()].reduce((sum,q)=>sum+q,0);
   const orderMoney = baisa => amount(baisa)+(lang==="ar"?" ر.ع.":" OMR");
-  function saveCart(){try{localStorage.setItem(cartKey,JSON.stringify([...cart]));}catch{}}
+  function saveCart(){if(!cartKey)return;try{localStorage.setItem(cartKey,JSON.stringify([...cart]));}catch{}}
   function loadCart(){
+    if(!cartKey)return;
     try{
       const stored=JSON.parse(localStorage.getItem(cartKey)||"[]");
       if(Array.isArray(stored))for(const row of stored)if(Array.isArray(row)&&catalog.has(row[0])&&Number.isInteger(row[1])&&row[1]>0&&row[1]<=99)cart.set(row[0],row[1]);
@@ -55,7 +56,7 @@
     const toast=$("order-toast");toast.textContent=orderCopy[lang].added(item);toast.hidden=false;
     clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toast.hidden=true;},1800);
   }
-  function addItem(item){updateQuantity(item.id,1);notifyAdded(item);}
+  function addItem(item){if(!activeBranch){if(dialog.open)dialog.close();window.CAFE_BRANCHES?.focus();return;}updateQuantity(item.id,1);notifyAdded(item);}
   function syncAddButton(button,id){
     const q=cart.get(id)||0;button.textContent=orderCopy[lang].add+(q?" ("+q+")":"");button.classList.toggle("in-cart",q>0);button.setAttribute("aria-label",orderCopy[lang].addOrder+": "+catalog.get(id)[lang]);
   }
@@ -88,12 +89,12 @@
       $("cart-items").append(line);
     }
     $("whatsapp-submit").disabled=!count||!validPhone;
-    if(!validPhone)orderError(t.noNumber);else orderError("");
+    if(!activeBranch)orderError(lang==="ar"?"اختر الفرع أولاً.":"Choose a branch first.");else if(!validPhone)orderError(t.noNumber);else orderError("");
   }
   function updateOrderLanguage(){
     const t=orderCopy[lang];
     $("header-cart").firstChild.textContent=t.order+" ";
-    $("order-title").textContent=t.title;$("order-subtitle").textContent=t.subtitle;$("cart-empty").textContent=t.empty;
+    $("order-title").textContent=t.title;$("order-subtitle").textContent=(activeBranch?window.CAFE_BRANCHES.branchName(activeBranch,lang)+" · ":"")+t.subtitle;$("cart-empty").textContent=t.empty;
     $("service-label").textContent=t.service;$("service-table").textContent=t.table;$("service-car").textContent=t.car;
     $("name-label").textContent=t.name;$("order-name").placeholder=t.namePh;
     $("note-label").textContent=t.note;$("order-note").placeholder=t.notePh;
@@ -111,6 +112,7 @@
     refreshService();renderOrder();
   }
   function openOrder(button){
+    if(!activeBranch){window.CAFE_BRANCHES?.focus();return;}
     lastOrderButton=button;
     $("order-location").value=$("front-location").value;
     renderOrder();
@@ -118,7 +120,7 @@
   }
   function makeOrderMessage(){
     const service=selectedService(),location=$("order-location").value.trim(),name=$("order-name").value.trim(),note=$("order-note").value.trim();
-    const lines=[(isSlv?"SLV PIZZERIA":"STEEL SPECIALTY COFFEE")+" — NEW ORDER","", "Service: "+(service==="car"?"Car order":"Table order"),(service==="car"?"Car number / plate: ":"Table number: ")+location];
+    const lines=[(isSlv?"SLV PIZZERIA":"STEEL SPECIALTY COFFEE")+" — NEW ORDER","","Branch: "+activeBranch.name_en, "Service: "+(service==="car"?"Car order":"Table order"),(service==="car"?"Car number / plate: ":"Table number: ")+location];
     if(name)lines.push("Customer: "+name);
     lines.push("","ITEMS");
     for(const [id,q] of cart){const i=catalog.get(id);lines.push(q+" × "+i.en+" ("+i.category.en+") — "+amount(units(i.price)*q)+" OMR");}
@@ -129,6 +131,7 @@
   function submitOrder(e){
     e.preventDefault();
     const t=orderCopy[lang];
+    if(!activeBranch){orderError(lang==="ar"?"اختر الفرع أولاً.":"Choose a branch first.");return;}
     if(!totalCount()){orderError(t.cartEmpty);return;}
     if(!validPhone){orderError(t.noNumber);return;}
     if(!$("order-location").value.trim()){orderError(t.missing);$("order-location").focus();return;}
@@ -233,8 +236,9 @@
     if(link) {
       link.firstChild.textContent=isSlv?(lang==="ar"?"العودة إلى قائمة ستيل ":"Back to Steel Menu "):(lang==="ar"?"عرض قائمة SLV ":"View SLV Menu ");
       const params=new URLSearchParams();
+      if(activeBranch)params.set("branch",activeBranch.id);
       if(lang==="ar")params.set("lang","ar");
-      const table=$("front-location").value.trim();
+      const table=activeBranch?$("front-location").value.trim():(!new URLSearchParams(location.search).has("branch")?new URLSearchParams(location.search).get("table")||"":"");
       if($("front-table").checked && /^[0-9]{1,3}$/.test(table) && Number(table)>=1 && Number(table)<=100)params.set("table",String(Number(table)));
       link.href=(isSlv?"index.html":"slv.html")+(params.size?"?"+params.toString():"");
     }
@@ -256,14 +260,15 @@
   dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});
   dialog.addEventListener("close",()=>{if(lastPhotoButton)lastPhotoButton.focus();$("photo-image").removeAttribute("src");});
   mobile.addEventListener("change",renderMenu);
-  const qrTable=new URLSearchParams(location.search).get("table");
+  const qrTable=activeBranch?new URLSearchParams(location.search).get("table"):null;
   if(qrTable && /^[0-9]{1,3}$/.test(qrTable) && Number(qrTable)>=1 && Number(qrTable)<=100){
     $("front-location").value=String(Number(qrTable));$("order-location").value=String(Number(qrTable));
   }
   $("brand-menu-switch")?.addEventListener("click",()=>{
     const params=new URLSearchParams();
+    if(activeBranch)params.set("branch",activeBranch.id);
     if(lang==="ar")params.set("lang","ar");
-    const table=$("front-location").value.trim();
+    const table=activeBranch?$("front-location").value.trim():(!new URLSearchParams(location.search).has("branch")?new URLSearchParams(location.search).get("table")||"":"");
     if($("front-table").checked && /^[0-9]{1,3}$/.test(table) && Number(table)>=1 && Number(table)<=100)params.set("table",String(Number(table)));
     $("brand-menu-switch").href=(isSlv?"index.html":"slv.html")+(params.size?"?"+params.toString():"");
   });

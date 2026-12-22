@@ -1,7 +1,7 @@
 (() => {
  "use strict";
  const $=id=>document.getElementById(id),config=window.STEEL_BACKEND_CONFIG||{};
- let client,channel,pollTimer,voiceTimer,audio,enabled=false,authorized=false,rows=[],filter="all",refreshing=false,generation=0;
+ let client,channel,pollTimer,voiceTimer,audio,enabled=false,authorized=false,rows=[],filter="all",refreshing=false,generation=0,branch=null;
  const announced=new Map(),updating=new Set();
  const msg=(text,error=false)=>{$("message").textContent=text;$("message").classList.toggle("error",error);};
  const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n;};
@@ -30,12 +30,12 @@
    if("speechSynthesis" in window&&(window.speechSynthesis.speaking||window.speechSynthesis.pending))return;
    const active=rows.find(r=>r.status==="pending"&&(!announced.has(r.id)||now-announced.get(r.id)>=45000));
    if(!active)return;
-   announced.set(active.id,now);speak(brandName(active.brand)+". Waiter requested at table number "+active.table_number+".");
+   announced.set(active.id,now);speak(branch.name_en+" branch. "+brandName(active.brand)+". Waiter requested at table number "+active.table_number+".");
  }
  async function setStatus(row,state){
    if(!authorized||updating.has(row.id))return;
    updating.add(row.id);render();
-   try{const {data,error}=await client.rpc("cafe_set_waiter_status",{p_id:row.id,p_status:state});if(error)throw error;if(data!==true)throw Error("Request already changed by another staff member.");await load();}
+   try{const {data,error}=await client.rpc("cafe_set_waiter_status_at_branch",{p_branch:branch.id,p_id:row.id,p_status:state});if(error)throw error;if(data!==true)throw Error("Request already changed by another staff member.");await load();}
    catch(e){msg(e.message,true);}
    finally{updating.delete(row.id);render();}
  }
@@ -60,8 +60,8 @@
    if(!authorized||refreshing)return;
    refreshing=true;const stamp=generation;
    try{
-     const {data,error}=await client.from("cafe_waiter_calls").select("id,brand,table_number,status,created_at").in("status",["pending","accepted"]).order("created_at");
-     if(stamp!==generation)return;if(error)throw error;rows=data||[];
+     const {data,error}=await client.from("cafe_waiter_calls").select("id,branch_id,brand,table_number,status,created_at").eq("branch_id",branch.id).in("status",["pending","accepted"]).order("created_at");
+     if(stamp!==generation)return;if(error)throw error;rows=(data||[]).filter(r=>r.branch_id===branch.id);
      const activeIds=new Set(rows.filter(r=>r.status==="pending").map(r=>r.id));for(const id of announced.keys())if(!activeIds.has(id))announced.delete(id);
      render();$("connection").textContent="Connected · Updated "+new Date().toLocaleTimeString();
    }catch(e){if(stamp===generation){$("connection").textContent="Connection interrupted · retrying";msg(e.message,true);}}
@@ -70,7 +70,7 @@
  function stop(){
    authorized=false;generation++;refreshing=false;clearInterval(pollTimer);clearInterval(voiceTimer);
    if(channel){client.removeChannel(channel);channel=null;}
-   rows=[];announced.clear();updating.clear();enabled=false;
+   rows=[];announced.clear();updating.clear();enabled=false;branch=null;$("branch-panel").hidden=true;
    if("speechSynthesis" in window)window.speechSynthesis.cancel();$("enable-audio").textContent="Enable bell & voice";$("test-audio").disabled=true;$("dashboard").hidden=true;
  }
  async function authorize(){
@@ -78,14 +78,30 @@
    const {data:{session},error}=await client.auth.getSession();if(error)throw error;
    $("login-panel").hidden=!!session;$("logout").hidden=!session;
    if(!session)return;
-   const staff=await client.rpc("cafe_is_staff");if(staff.error||staff.data!==true){msg("This account is not authorized for counter access.",true);return;}
-   authorized=true;$("dashboard").hidden=false;
-   channel=client.channel("cafe-waiter-counter").on("postgres_changes",{event:"*",schema:"public",table:"cafe_waiter_calls"},()=>load()).subscribe(state=>{if(state==="SUBSCRIBED")load();});
+   const access=await client.rpc("cafe_counter_branches");if(access.error){msg("Branch access is not configured. Complete the branch database migration and reload.",true);return;}
+   const permitted=(access.data||[]).filter(x=>x&&typeof x.id==="string"&&/^[a-z0-9][a-z0-9-]{0,49}$/.test(x.id)&&typeof x.name_en==="string");
+   if(!permitted.length){msg("This account has no assigned waiter branch. Ask the owner to grant branch access.",true);return;}
+   const requested=new URLSearchParams(location.search).get("branch");
+   const picker=$("counter-branch-options");picker.replaceChildren();
+   for(const b of permitted){
+     const a=el("a",b.name_en,"counter-branch-option");const q=new URLSearchParams({branch:b.id});a.href="counter.html?"+q.toString();picker.append(a);
+   }
+   $("branch-panel").hidden=false;
+   if(requested)branch=permitted.find(b=>b.id===requested)||null;
+   else if(permitted.length===1){branch=permitted[0];const u=new URL(location.href);u.searchParams.set("branch",branch.id);history.replaceState(null,"",u);}
+   if(!branch){msg(requested?"This account is not authorized for the requested branch. Choose an assigned branch.":"Choose the branch for this counter.",!!requested);return;}
+   $("counter-branch-title").textContent=branch.name_en+" · Waiter counter";
+   for(const a of picker.querySelectorAll("a"))if(new URL(a.href).searchParams.get("branch")===branch.id){a.classList.add("is-active");a.setAttribute("aria-current","page");}
+   msg("");authorized=true;$("dashboard").hidden=false;
+   // RLS limits rows by staff membership; additionally scope fetches and live events to the selected branch.
+   channel=client.channel("cafe-waiter-"+branch.id);
+   for(const event of ["INSERT","UPDATE"])channel=channel.on("postgres_changes",{event,schema:"public",table:"cafe_waiter_calls",filter:"branch_id=eq."+branch.id},()=>load());
+   channel=channel.subscribe(status=>{if(status==="SUBSCRIBED")load();});
    await load();pollTimer=setInterval(load,6000);voiceTimer=setInterval(announce,2000);
  }
  $("login").onsubmit=async e=>{e.preventDefault();e.submitter.disabled=true;try{const {error}=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;$("password").value="";msg("");await authorize();}catch(e){msg(e.message,true);}finally{e.submitter.disabled=false;}};
  $("logout").onclick=async()=>{try{const {error}=await client.auth.signOut();if(error)throw error;await authorize();msg("Signed out.");}catch(e){msg(e.message,true);}};
- $("enable-audio").onclick=enable;$("test-audio").onclick=()=>{if(enabled)speak("Test bell. Waiter requested at table number five.");};$("refresh").onclick=load;
+ $("enable-audio").onclick=enable;$("test-audio").onclick=()=>{if(enabled&&branch)speak("Test bell. "+branch.name_en+" branch. Waiter requested at table number five.");};$("refresh").onclick=load;
  document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll("[data-filter]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));render();});
  async function init(){
    if(!config.url||!config.publishableKey){$("setup").hidden=false;return;}
