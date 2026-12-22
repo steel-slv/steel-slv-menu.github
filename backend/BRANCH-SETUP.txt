@@ -1,52 +1,46 @@
-STEEL / SLV MULTI-BRANCH SETUP — STAGING
-=======================================
-DO NOT merge the staged feature into the live GitHub Pages branch until
-the database migration and branch details are confirmed. Existing menu
-prices, product photos, and the menu administration remain shared.
+STEEL / SLV THREE-BRANCH SETUP
+==============================
+Sohar: Steel only, WhatsApp +968 97522597.
+Qurum: Steel and SLV, WhatsApp +968 94950039.
+Soor: Steel and SLV, WhatsApp +968 97254100.
+Shared existing menu data, prices, images and menu administrator are preserved.
 
-1. Confirm that the original single branch was Sohar and its existing
-   WhatsApp number is 96872803556 for both brands. Existing waiter calls
-   are assigned to that original branch; no calls or menu rows are deleted.
-2. In the existing Steel/SLV Supabase project, open SQL Editor and run
-   backend/branch-migration.sql. It adds the branch tables and scopes
-   waiter calls, staff access, deduplication, and status updates by branch.
-   The current staff list receives Sohar access on the first migration.
-3. Create each additional branch's staff email/password under
-   Authentication > Users. Do not send passwords or secret API keys.
-   Run backend/add-branch-template.sql after filling its placeholders
-   with the verified branch names, numbers and staff email.
-   Only the assigned branch appears for counter staff; menu administrators
-   remain the existing cafe_staff allowlist. The same staff account can
-   be assigned to more than one branch if desired, but give ordinary
-   branch staff only their own location.
-4. Verify branch list and branch staff assignments via:
-   select id,name_en,steel_whatsapp,slv_whatsapp,enabled from public.cafe_branches;
-   select u.email,s.branch_id from public.cafe_branch_staff s
-   join auth.users u on u.id=s.user_id order by s.branch_id,u.email;
-5. Deploy the branch-routing website changes together. Only enabled
-   branches with both verified phone numbers are visible. No fallback to
-   another branch's WhatsApp number or waiter endpoint is used.
-6. Open a generic menu URL without branch: choose a location explicitly.
-   Direct branch links (after deployed and configured):
-      index.html?branch=sohar
-      slv.html?branch=sohar
-      counter.html?branch=sohar
-      index.html?branch=sohar&table=1
-   Substitute the exact configured id for other branches.
-   Old generic QR links ?table=1 require branch choice and then retain
-   the table number. New physical QR stickers should include branch and table.
-7. Test in separate sessions with a test table at two branches.
-   Confirm WhatsApp recipient and message branch, waiter counter only
-   receives its assigned branch, separate counters may use the same table
-   number, and branch staff cannot accept or complete another branch's call.
-   Enable bell & voice at each counter after signing in. Do not send a real
-   WhatsApp order while testing.
-8. To add branches later use the same add-branch template. A branch may
-   be disabled in Supabase Table Editor once pending calls are completed.
-   Change a number in cafe_branches; new customer visits read it directly.
+1. In the existing Steel/SLV Supabase project, run backend/branch-migration.sql.
+   This assigns unlabelled legacy calls to Sohar, replaces the old Sohar phone,
+   and adds the new branches. Qurum and Soor are initially disabled.
+   Legacy branchless waiter calls are rejected after migration. Finish the
+   setup and website rollout promptly; refresh all open menu/counter tabs.
+2. Run backend/activate-three-branches.sql after replacing OWNER_EMAIL with
+   the exact existing authorized staff login email (do not add the actual
+   user's email to the public repository). This assigns that one existing
+   staff login to all three branches and enables Qurum and Soor. It rejects
+   missing or unauthorized accounts rather than enabling unstaffed branches.
+3. Verify:
+   select id,name_en,steel_whatsapp,slv_whatsapp,enabled from public.cafe_branches order by sort_order,id;
+   select u.email,s.branch_id from public.cafe_branch_staff s join auth.users u on u.id=s.user_id order by s.branch_id,u.email;
+4. Deploy the staged website files to GitHub Pages. Refresh ALL counter and
+   customer tabs. Old QR codes without a branch prompt branch choice first.
+   New links:
+     index.html?branch=sohar
+     index.html?branch=qurum
+     index.html?branch=soor
+     slv.html?branch=qurum
+     slv.html?branch=soor
+     counter.html?branch=sohar
+     counter.html?branch=qurum
+     counter.html?branch=soor
+   New table QR codes: add &table=1 (1–100). The branch chooser preserves
+   the table only on initial selection, not when changing branch.
+5. On each counter select its branch and Enable bell & voice after login.
+   Test a table number at two different branches; a counter must only
+   display and announce the selected branch. Verify WhatsApp recipients
+   without sending an actual order.
+6. Modify branch numbers or enable/disable locations in cafe_branches in
+   Supabase Table Editor. NULL slv_whatsapp means Steel-only.
+   For a new branch follow backend/add-branch-template.sql.
+   Menu admin remains shared. Do not run the original backend/setup.sql
+   after migration; it is a legacy single-branch installer.
 
-Existing website and old clients continue with Sohar during migration.
-Once the new feature is deployed, encourage all counters and customers
-to hard-refresh. Never create shared staff permission across unrelated
-branches unless the owner expressly intends it. The original schema's
-setup.sql is a legacy installer; do not rerun it after branch migration.
+One shared staff login deliberately has access to all three branches.
+The counter filters the selected branch; separate staff logins can be
+assigned later to enforce branch-specific account access as well.

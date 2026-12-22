@@ -1,4 +1,4 @@
--- Fill all placeholders before running. The phone format is country code + number, digits only.
+-- Fill all placeholders before running. For a Steel-only branch replace the SLV phone string with SQL NULL. The phone format is country code + number, digits only.
 -- Create the staff user in Supabase Authentication > Users first. Do not reuse another branch's email unless intended.
 begin;
 insert into public.cafe_branches(id,name_en,name_ar,steel_whatsapp,slv_whatsapp,enabled,sort_order)

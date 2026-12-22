@@ -235,12 +235,9 @@
     const link=$("brand-menu-switch");
     if(link) {
       link.firstChild.textContent=isSlv?(lang==="ar"?"العودة إلى قائمة ستيل ":"Back to Steel Menu "):(lang==="ar"?"عرض قائمة SLV ":"View SLV Menu ");
-      const params=new URLSearchParams();
-      if(activeBranch)params.set("branch",activeBranch.id);
-      if(lang==="ar")params.set("lang","ar");
-      const table=activeBranch?$("front-location").value.trim():(!new URLSearchParams(location.search).has("branch")?new URLSearchParams(location.search).get("table")||"":"");
-      if($("front-table").checked && /^[0-9]{1,3}$/.test(table) && Number(table)>=1 && Number(table)<=100)params.set("table",String(Number(table)));
-      link.href=(isSlv?"index.html":"slv.html")+(params.size?"?"+params.toString():"");
+      link.hidden=!!activeBranch&&!window.CAFE_BRANCHES.serves(activeBranch,isSlv?"steel":"slv");
+      link.style.display=link.hidden?"none":"";
+      updateBrandLinks();
     }
     $("heading-ar").textContent=t.second;setLangText($("heading-ar"),other());
     input.placeholder=t.search;input.setAttribute("aria-label",t.search);$("currency").textContent=t.currency;
@@ -264,13 +261,18 @@
   if(qrTable && /^[0-9]{1,3}$/.test(qrTable) && Number(qrTable)>=1 && Number(qrTable)<=100){
     $("front-location").value=String(Number(qrTable));$("order-location").value=String(Number(qrTable));
   }
-  $("brand-menu-switch")?.addEventListener("click",()=>{
+  function updateBrandLinks(){
     const params=new URLSearchParams();
-    if(activeBranch)params.set("branch",activeBranch.id);
+    const requested=new URLSearchParams(location.search).get("branch");
+    // If a branch is valid but doesn't serve SLV, allow returning to its Steel menu.
+    const destination=activeBranch||(isSlv?window.CAFE_BRANCHES?.state.branches.find(b=>b.id===requested):null);
+    if(destination)params.set("branch",destination.id);
     if(lang==="ar")params.set("lang","ar");
-    const table=activeBranch?$("front-location").value.trim():(!new URLSearchParams(location.search).has("branch")?new URLSearchParams(location.search).get("table")||"":"");
+    const table=activeBranch?$("front-location").value.trim():new URLSearchParams(location.search).get("table")||"";
     if($("front-table").checked && /^[0-9]{1,3}$/.test(table) && Number(table)>=1 && Number(table)<=100)params.set("table",String(Number(table)));
-    $("brand-menu-switch").href=(isSlv?"index.html":"slv.html")+(params.size?"?"+params.toString():"");
-  });
+    const href=(isSlv?"index.html":"slv.html")+(params.size?"?"+params.toString():"");
+    document.querySelectorAll("#brand-menu-switch,#footer-steel-menu").forEach(link=>link.href=href);
+  }
+  document.querySelectorAll("#brand-menu-switch,#footer-steel-menu").forEach(link=>link.addEventListener("click",updateBrandLinks));
   applyLanguage();
 })();

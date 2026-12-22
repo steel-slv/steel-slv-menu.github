@@ -1,5 +1,5 @@
 -- Steel & SLV multi-branch migration. Run once in the EXISTING Steel/SLV Supabase project.
--- Assumes the current sole location is Sohar; existing calls and existing staff are assigned to Sohar.
+-- Existing unlabelled calls and existing staff are assigned to Sohar (the legacy location).
 -- Shared Steel and SLV menus, photos, and menu-admin permissions are unchanged.
 begin;
 create table if not exists public.cafe_branches (
@@ -10,18 +10,25 @@ create table if not exists public.cafe_branches (
   slv_whatsapp text check (slv_whatsapp is null or slv_whatsapp ~ '^[1-9][0-9]{7,14}$'),
   enabled boolean not null default false,
   sort_order integer not null default 100,
-  check (not enabled or (steel_whatsapp is not null and slv_whatsapp is not null))
+  constraint cafe_branch_enabled_phone check (not enabled or steel_whatsapp is not null)
 );
+alter table public.cafe_branches drop constraint if exists cafe_branches_check;
+alter table public.cafe_branches drop constraint if exists cafe_branch_enabled_phone;
+alter table public.cafe_branches add constraint cafe_branch_enabled_phone check (not enabled or steel_whatsapp is not null);
 alter table public.cafe_branches enable row level security;
 revoke all on public.cafe_branches from public,anon,authenticated;
 grant select on public.cafe_branches to anon,authenticated;
 drop policy if exists cafe_public_enabled_branches on public.cafe_branches;
 create policy cafe_public_enabled_branches on public.cafe_branches for select to anon,authenticated using (enabled);
 
--- Existing confirmed joint number. On a rerun, preserve branch edits.
+-- Known phone numbers supplied by the owner. Qurum and Soor stay disabled until staff access is assigned.
+-- NULL SLV phone means Steel-only branch. This is explicitly configurable in cafe_branches.
 insert into public.cafe_branches(id,name_en,name_ar,steel_whatsapp,slv_whatsapp,enabled,sort_order)
-values ('sohar','Sohar','صحار','96872803556','96872803556',true,10)
-on conflict(id) do nothing;
+values ('sohar','Sohar','صحار','96897522597',null,true,10),
+       ('qurum','Qurum','القرم','96894950039','96894950039',false,20),
+       ('soor','Soor','صور','96897254100','96897254100',false,30)
+on conflict(id) do update set
+  name_en=excluded.name_en,name_ar=excluded.name_ar,steel_whatsapp=excluded.steel_whatsapp,slv_whatsapp=excluded.slv_whatsapp,sort_order=excluded.sort_order;
 
 create table if not exists public.cafe_branch_staff (
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -99,7 +106,8 @@ create or replace function public.cafe_call_waiter_at_branch(p_branch text,p_bra
 returns text language plpgsql security definer set search_path=''
 as $$
 begin
-  if p_branch is null or not exists(select 1 from public.cafe_branches b where b.id=p_branch and b.enabled)
+  if p_branch is null or not exists(select 1 from public.cafe_branches b where b.id=p_branch and b.enabled and
+      (case when p_brand='steel' then b.steel_whatsapp when p_brand='slv' then b.slv_whatsapp else null end) is not null)
     or p_brand is null or p_brand not in ('steel','slv')
     or p_table is null or p_table not between 1 and 100 then
     raise exception 'Invalid branch, brand or table';
@@ -129,11 +137,11 @@ $$;
 revoke all on function public.cafe_set_waiter_status_at_branch(text,bigint,text) from public,anon,authenticated;
 grant execute on function public.cafe_set_waiter_status_at_branch(text,bigint,text) to authenticated;
 
--- Old menu links/old cached clients belonged to the original single branch.
--- Preserve old callers while the new site is deploying; never infer a different branch.
+-- Reject legacy branchless requests. The old single-branch page must be refreshed after deployment;
+-- never infer a location for a branchless waiter call.
 create or replace function public.cafe_call_waiter(p_brand text,p_table integer)
-returns text language sql security definer set search_path=''
-as $$ select public.cafe_call_waiter_at_branch('sohar',p_brand,p_table); $$;
+returns text language plpgsql security definer set search_path=''
+as $ begin raise exception 'Select a branch first. Refresh the menu page.'; end; $;
 revoke all on function public.cafe_call_waiter(text,integer) from public,anon,authenticated;
 grant execute on function public.cafe_call_waiter(text,integer) to anon,authenticated;
 
