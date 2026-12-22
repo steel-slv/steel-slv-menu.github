@@ -19,7 +19,7 @@ window.STEEL_MENU = [
     {id:"espresso", en:"Espresso", ar:"إسبريسو", price:0.9, image:"Pictures1/Espresso.jpeg", sampleImage:true}
   ]},
   {id:"cold", en:"Cold", ar:"بارد", items:[
-    {id:"cold-spanish-latte", en:"Spanish Latte", ar:"سبانش لاتيه", price:2.0, image:"Pictures1/Spanish Latte.jpg", sampleImage:true},
+    {id:"cold-spanish-latte", en:"Spanish Latte", ar:"سبانش لاتيه", price:2.0, image:"Pictures1/spanish latte.jpg", sampleImage:true},
     {id:"ice-americano", en:"Ice Americano", ar:"آيس أمريكانو", price:1.6, image:"Pictures1/americano.jpeg", sampleImage:true},
     {id:"espresso-foam", en:"Espresso Foam", ar:"إسبريسو فوم", price:1.5, image:"", sampleImage:true},
     {id:"ice-latte", en:"Ice Latte", ar:"آيس لاتيه", price:2.0, image:"Pictures1/ice latte.jpeg", sampleImage:true},
@@ -59,12 +59,12 @@ window.STEEL_MENU = [
     {id:"opera-tiramisu", en:"Opera Tiramisu", ar:"أوبرا تيراميسو", price:3.9, image:"Pictures1/tiramisu.jpg", sampleImage:true},
     {id:"malva-pudding", en:"Malva Pudding", ar:"مالفا بودنج", price:3.2, image:"Pictures1/MALVA PUDDING.png", sampleImage:true},
     {id:"chocolate-mousse", en:"Chocolate Mousse", ar:"موس الشوكولاتة", price:3.8, image:"Pictures1/choclate mousse.jpeg", sampleImage:true},
-    {id:"banana-peanut-butter-cake", en:"Banana Peanut Butter Cake", ar:"كيكة الموز بزبدة الفول السوداني", price:3.1, image:"Pictures1/products/banana-peanut-butter-cake.webp", sampleImage:true},
-    {id:"coconut-cake", en:"Coconut Cake", ar:"كيكة جوز الهند", price:3.4, image:"Pictures1/products/coconut-cake.webp", sampleImage:true}
+    {id:"banana-peanut-butter-cake", en:"Banana Peanut Butter Cake", ar:"كيكة الموز بزبدة الفول السوداني", price:3.1, image:"assets/products/banana-peanut-butter-cake.webp", sampleImage:true},
+    {id:"coconut-cake", en:"Coconut Cake", ar:"كيكة جوز الهند", price:3.4, image:"assets/products/coconut-cake.webp", sampleImage:true}
   ]},
   {id:"steel-cookies", en:"Steel Cookies", ar:"ستيل كوكيز", items:[
-    {id:"nutella-sea-salt", en:"Nutella Sea Salt", ar:"نوتيلا ملح البحر", price:1.1, image:"Pictures1/products/nutella-sea-salt.webp", sampleImage:true},
-    {id:"chocolate-truffle", en:"Chocolate Truffle", ar:"شوكلت ترافل", price:1.1, image:"Pictures1/products/chocolate-truffle.webp", sampleImage:true}
+    {id:"nutella-sea-salt", en:"Nutella Sea Salt", ar:"نوتيلا ملح البحر", price:1.1, image:"assets/products/nutella-sea-salt.webp", sampleImage:true},
+    {id:"chocolate-truffle", en:"Chocolate Truffle", ar:"شوكلت ترافل", price:1.1, image:"assets/products/chocolate-truffle.webp", sampleImage:true}
   ]},
   {id:"all-day", en:"All Day", ar:"طوال اليوم", items:[
     {id:"acai", en:"Acai", ar:"أساي", price:3.5, image:"Pictures1/acai.jpeg", sampleImage:true},
