@@ -9,7 +9,7 @@ window.STEEL_MENU = [
     {id:"creamy-espresso", en:"Creamy Espresso", ar:"كريمي إسبريسو", price:1.7, image:"Pictures1/cream espresso.jpeg", sampleImage:true}
   ]},
   {id:"hot", en:"Hot", ar:"حار", items:[
-    {id:"hot-spanish-latte", en:"Spanish Latte", ar:"سبانش لاتيه", price:2.0, image:"Pictures1/Spanish Latte.jpg", sampleImage:true},
+    {id:"hot-spanish-latte", en:"Spanish Latte", ar:"سبانش لاتيه", price:2.0, image:"Pictures1/spanish latte.jpg", sampleImage:true},
     {id:"americano", en:"Americano", ar:"أمريكانو", price:1.6, image:"Pictures1/americano.jpeg", sampleImage:true},
     {id:"cafe-latte", en:"Cafe Latte", ar:"كافيه لاتيه", price:2.0, image:"Pictures1/coffee latte.jpeg", sampleImage:true},
     {id:"flat-white", en:"Flat White", ar:"فلات وايت", price:1.9, image:"Pictures1/Flat White.jpg", sampleImage:true},
@@ -58,7 +58,7 @@ window.STEEL_MENU = [
     {id:"san-sebastian", en:"San Sebastian", ar:"سان سبستيان", price:3.6, image:"Pictures1/San_Sebastian.jpeg", sampleImage:true},
     {id:"opera-tiramisu", en:"Opera Tiramisu", ar:"أوبرا تيراميسو", price:3.9, image:"Pictures1/tiramisu.jpg", sampleImage:true},
     {id:"malva-pudding", en:"Malva Pudding", ar:"مالفا بودنج", price:3.2, image:"Pictures1/MALVA PUDDING.png", sampleImage:true},
-    {id:"chocolate-mousse", en:"Chocolate Mousse", ar:"موس الشوكولاتة", price:3.8, image:"Pictures1/CHOCLATE MOUSSE.jpeg", sampleImage:true},
+    {id:"chocolate-mousse", en:"Chocolate Mousse", ar:"موس الشوكولاتة", price:3.8, image:"Pictures1/choclate mousse.jpeg", sampleImage:true},
     {id:"banana-peanut-butter-cake", en:"Banana Peanut Butter Cake", ar:"كيكة الموز بزبدة الفول السوداني", price:3.1, image:"Pictures1/products/banana-peanut-butter-cake.webp", sampleImage:true},
     {id:"coconut-cake", en:"Coconut Cake", ar:"كيكة جوز الهند", price:3.4, image:"Pictures1/products/coconut-cake.webp", sampleImage:true}
   ]},
@@ -67,11 +67,11 @@ window.STEEL_MENU = [
     {id:"chocolate-truffle", en:"Chocolate Truffle", ar:"شوكلت ترافل", price:1.1, image:"Pictures1/products/chocolate-truffle.webp", sampleImage:true}
   ]},
   {id:"all-day", en:"All Day", ar:"طوال اليوم", items:[
-    {id:"acai", en:"Acai", ar:"أساي", price:3.5, image:"Pictures/acai.jpeg", sampleImage:true},
+    {id:"acai", en:"Acai", ar:"أساي", price:3.5, image:"Pictures1/acai.jpeg", sampleImage:true},
     {id:"acai-smoothie", en:"Acai Smoothie", ar:"أساي سموذي", price:2.1, image:"Pictures1/acai smoothie.jpeg", sampleImage:true}
   ]},
   {id:"water", en:"Water", ar:"مياه", items:[
-    {id:"sparkling-water", en:"Sparkling Water", ar:"مياه غازية", price:0.6, image:"Pictures1/products/sparkling-water.webp", sampleImage:true},
+    {id:"sparkling-water", en:"Sparkling Water", ar:"مياه غازية", price:0.6, image:"	assets/products//sparkling-water.webp", sampleImage:true},
     {id:"steel-water", en:"Steel Water", ar:"مياه ستيل", price:0.6, image:"Pictures1/products/steel-water.webp", sampleImage:true}
   ]}
 ];
