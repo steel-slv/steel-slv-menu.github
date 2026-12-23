@@ -6,9 +6,10 @@
 <link rel="stylesheet" href="admin.css">
 <script defer src="menu-data.js?v=20261222-2"></script>
 <script defer src="slv-menu-data.js?v=20261222-2"></script>
+<script defer src="sohar-menu-data.js?v=sohar1"></script>
 <script defer src="backend-config.js"></script>
-<script defer src="backend-public.js?v=20261222-2"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="admin.js"></script>
+<script defer src="backend-public.js?v=sohar1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="admin.js?v=sohar1"></script>
 </head><body>
 <header><a href="index.html"><img src="Pictures/steel-app-icon-192.png" alt="Steel Specialty Coffee"></a><span>MENU ADMINISTRATION</span><a href="counter.html">Waiter counter</a><button id="logout" hidden>Sign out</button></header>
 <main>
@@ -16,7 +17,7 @@
 <section id="auth" class="panel intro" hidden><h1>Admin sign in</h1><p>Sign in with your authorized staff account.</p><form id="login"><label>Email<input id="email" type="email" required autocomplete="username"></label><label>Password<input id="password" type="password" required autocomplete="current-password"></label><button class="primary" type="submit">Sign in</button></form></section>
 <p id="message" role="status" aria-live="polite"></p>
 <section id="editor" hidden>
-<div class="headline"><div><h1>Menu manager</h1><p>Manage what customers see on your live menu.</p><label for="brand-select">Select brand</label><select id="brand-select"><option value="steel">Steel Specialty Coffee</option><option value="slv">SLV Pizzeria</option></select></div><div class="actions"><a id="customer-link" href="index.html" target="_blank" rel="noopener">View customer menu ↗</a><button id="reload">Reload</button><button id="publish" class="primary" disabled>Publish changes</button></div></div>
+<div class="headline"><div><h1>Menu manager</h1><p>Manage what customers see on your live menu.</p><label for="brand-select">Select branch menu</label><select id="brand-select"><option value="steel">Steel — Qurum &amp; Soor (shared)</option><option value="steel-sohar">Steel — Sohar (independent)</option><option value="slv">SLV — Qurum &amp; Soor (shared)</option></select></div><div class="actions"><a id="customer-link" href="index.html?branch=qurum" target="_blank" rel="noopener">View customer menu ↗</a><button id="reload">Reload</button><button id="publish" class="primary" disabled>Publish changes</button></div></div>
 <p id="state" role="status"></p>
 <div class="workspace">
 <aside class="panel"><h2>Categories</h2><div id="cats"></div><button id="new-category" class="full">+ New category</button></aside>

@@ -2,8 +2,13 @@
   "use strict";
   const isSlv = document.body.dataset.brand==="slv";
   const brand = isSlv ? "slv" : "steel";
-  const [activeBranch,remoteMenu] = await Promise.all([window.CAFE_BRANCHES?.ready || Promise.resolve(null),window.STEEL_BACKEND_PUBLIC ? window.STEEL_BACKEND_PUBLIC.load(brand) : Promise.resolve(null)]);
-  const sourceMenu = remoteMenu || (isSlv ? window.SLV_MENU : window.STEEL_MENU) || [];
+  // Match the requested branch and catalogue. Ordering still requires a verified active branch.
+  const requestedBranch = new URLSearchParams(location.search).get("branch");
+  const catalogKey = isSlv ? "slv" : requestedBranch==="sohar" ? "steel-sohar" : "steel";
+  const [activeBranch,remoteMenu] = await Promise.all([window.CAFE_BRANCHES?.ready || Promise.resolve(null),window.STEEL_BACKEND_PUBLIC ? window.STEEL_BACKEND_PUBLIC.load(catalogKey) : Promise.resolve(null)]);
+  const localCatalog = catalogKey==="steel-sohar" ? window.STEEL_SOHAR_MENU : isSlv ? window.SLV_MENU : window.STEEL_MENU;
+  // Never use the shared Steel products as a fallback for a Sohar URL.
+  const sourceMenu = remoteMenu || localCatalog || [];
   const menu = sourceMenu.map(c=>({...c,items:c.items.filter(i=>i.available!==false)})).filter(c=>c.items.length);
   const cartKey = activeBranch ? brand+"-menu-cart-v3-"+activeBranch.id : null;
   const $ = id => document.getElementById(id);

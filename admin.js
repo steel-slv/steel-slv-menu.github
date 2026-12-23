@@ -5,7 +5,9 @@ const config=window.STEEL_BACKEND_CONFIG||{};
 const msg=(text,error=false)=>{$("message").textContent=text;$("message").classList.toggle("error",error);};
 const safePath=v=>window.STEEL_BACKEND_PUBLIC.safePath(v);
 let client,menu=[],revision=0,catId=null,itemId=null,dirty=false,busy=false,authorized=false,brand="steel";
-const menuTable=()=>brand==="slv"?"slv_menu":"steel_menu";
+const menuTable=()=>window.STEEL_BACKEND_PUBLIC.menuTable(brand);
+const menuLabel=()=>brand==="steel-sohar"?"Steel — Sohar":brand==="slv"?"SLV — Qurum & Soor":"Steel — Qurum & Soor";
+const customerLink=()=>brand==="steel-sohar"?"index.html?branch=sohar":brand==="slv"?"slv.html?branch=qurum":"index.html?branch=qurum";
 const cat=()=>menu.find(c=>c.id===catId);
 const item=()=>cat()?.items.find(i=>i.id===itemId);
 function mark(){dirty=true;state();}
@@ -36,11 +38,11 @@ if(!session)return;
 const {data,error:rpcError}=await client.rpc("cafe_is_staff");
 if(rpcError||data!==true){msg("This account is not authorized to edit the menu. Ask the project owner to grant admin access.",true);return;}
 authorized=true;
-await loadMenu();$("editor").hidden=false;
+await loadMenu();$("customer-link").href=customerLink();$("editor").hidden=false;
 }
 async function loadMenu(){
 const {data,error}=await client.from(menuTable()).select("data,revision").eq("id",1).single();
-if(error)throw error;const selectedMenu=window.STEEL_BACKEND_PUBLIC.chooseMenu(data,brand);if(!selectedMenu)throw new Error("The backend menu is invalid. Check setup.sql.");
+if(error)throw new Error(brand==="steel-sohar"?"Sohar catalogue could not be loaded. Check the Sohar database setup or try again.":error.message);const selectedMenu=window.STEEL_BACKEND_PUBLIC.chooseMenu(data,brand);if(!selectedMenu)throw new Error("The backend menu is invalid. Check the selected catalogue setup.");
 menu=selectedMenu;revision=data.revision;catId=menu[0]?.id||null;itemId=null;dirty=JSON.stringify(menu)!==JSON.stringify(window.STEEL_BACKEND_PUBLIC.normalize(data.data));render();
 }
 async function init(){
@@ -61,13 +63,14 @@ $("item-form").onsubmit=e=>{e.preventDefault();const i=item();if(!i)return;const
 $("delete-item").onclick=()=>{const i=item();if(!i||!confirm("Delete "+i.en+"?"))return;cat().items=cat().items.filter(x=>x.id!==itemId);itemId=null;mark();render();};
 $("item-image").oninput=()=>preview($("item-image").value.trim());
 $("upload").onclick=async()=>{const i=item(),f=$("photo").files[0];if(!i||!authorized||!f){msg("Select a product photo first.",true);return;}const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[f.type];if(!ext||f.size>5*1024*1024){msg("Choose a JPG, PNG or WebP file smaller than 5 MB.",true);return;}const selectedId=i.id,selectedBrand=brand;const b=$("upload");b.disabled=true;try{const path="products/"+brand+"/"+i.id+"-"+crypto.randomUUID()+"."+ext;const bucket=client.storage.from("steel-products");const {error}=await bucket.upload(path,f,{contentType:f.type,upsert:false,cacheControl:"3600"});if(error)throw error;const url=bucket.getPublicUrl(path).data.publicUrl;if(brand===selectedBrand&&item()?.id===selectedId){$("item-image").value=url;$("sample").checked=false;preview(url);}msg("Photo uploaded. Apply the product edits, then publish.");}catch(e){msg(e.message,true);}finally{b.disabled=false;}};
-$("publish").onclick=async()=>{if(!authorized||busy)return;if(pendingFields()){msg("Apply all form edits before publishing.",true);return;}if(!window.STEEL_BACKEND_PUBLIC.valid(menu)){msg("Menu must have valid unique IDs, names, prices and image paths.",true);return;}if(menu.some(c=>!c.en.trim()||!c.ar.trim()||c.items.some(i=>!i.en.trim()||!i.ar.trim()))){msg("Complete all product and category names.",true);return;}if(!confirm("Publish these changes to the live customer menu?"))return;busy=true;state();document.querySelector(".workspace").inert=true;$("reload").disabled=true;$("logout").disabled=true;$("brand-select").disabled=true;try{const {data,error}=await client.from(menuTable()).update({data:menu,revision:revision+1,updated_at:new Date().toISOString()}).eq("id",1).eq("revision",revision).select("revision").maybeSingle();if(error)throw error;if(!data)throw new Error("Publish rejected or another admin updated the menu. Reload the latest version before trying again.");revision=data.revision;dirty=false;msg("Published successfully. Customers see the updated menu when they refresh.");}catch(e){msg(e.message,true);}finally{busy=false;document.querySelector(".workspace").inert=false;$("reload").disabled=false;$("logout").disabled=false;$("brand-select").disabled=false;state();}};
+$("publish").onclick=async()=>{if(!authorized||busy)return;if(pendingFields()){msg("Apply all form edits before publishing.",true);return;}if(!window.STEEL_BACKEND_PUBLIC.valid(menu)){msg("Menu must have valid unique IDs, names, prices and image paths.",true);return;}if(menu.some(c=>!c.en.trim()||!c.ar.trim()||c.items.some(i=>!i.en.trim()||!i.ar.trim()))){msg("Complete all product and category names.",true);return;}if(!confirm("Publish changes to "+menuLabel()+" only?"))return;busy=true;state();document.querySelector(".workspace").inert=true;$("reload").disabled=true;$("logout").disabled=true;$("brand-select").disabled=true;try{const {data,error}=await client.from(menuTable()).update({data:menu,revision:revision+1,updated_at:new Date().toISOString()}).eq("id",1).eq("revision",revision).select("revision").maybeSingle();if(error)throw error;if(!data)throw new Error("Publish rejected or another admin updated the menu. Reload the latest version before trying again.");revision=data.revision;dirty=false;msg("Published "+menuLabel()+". Customers at the selected branch menu see changes when they refresh.");}catch(e){msg(e.message,true);}finally{busy=false;document.querySelector(".workspace").inert=false;$("reload").disabled=false;$("logout").disabled=false;$("brand-select").disabled=false;state();}};
 $("brand-select").onchange=async()=>{
- const next=$("brand-select").value==="slv"?"slv":"steel",previous=brand;
- if((dirty||pendingFields())&&!confirm("Discard unpublished changes and change brand?")){$("brand-select").value=brand;return;}
+ const next=$("brand-select").value,previous=brand;
+ if(!["steel","steel-sohar","slv"].includes(next)){$("brand-select").value=brand;return;}
+ if((dirty||pendingFields())&&!confirm("Discard unpublished changes and change branch menu?")){$("brand-select").value=brand;return;}
  $("brand-select").disabled=true;document.querySelector(".workspace").inert=true;$("publish").disabled=true;$("reload").disabled=true;$("logout").disabled=true;
  brand=next;
- try{await loadMenu();$("customer-link").href=brand==="slv"?"slv.html":"index.html";msg("Loaded "+brand.toUpperCase()+" menu.");}
+ try{await loadMenu();$("customer-link").href=customerLink();msg("Loaded "+menuLabel()+".");}
  catch(e){brand=previous;$("brand-select").value=brand;msg(e.message,true);}
  finally{$("brand-select").disabled=false;document.querySelector(".workspace").inert=false;$("reload").disabled=false;$("logout").disabled=false;state();}
 };
