@@ -6,7 +6,7 @@ const msg=(text,error=false)=>{$("message").textContent=text;$("message").classL
 const safePath=v=>window.STEEL_BACKEND_PUBLIC.safePath(v);
 let client,menu=[],revision=0,catId=null,itemId=null,dirty=false,busy=false,authorized=false,brand="steel";
 const menuTable=()=>window.STEEL_BACKEND_PUBLIC.menuTable(brand);
-const menuLabel=()=>brand==="steel-sohar"?"Steel — Sohar":brand==="slv"?"SLV — Qurum & Soor":"Steel — Qurum & Soor";
+const menuLabel=()=>brand==="steel-sohar"?"Steel — Sohar":brand==="slv"?"SLV — Qurum & Sur":"Steel — Qurum & Sur";
 const customerLink=()=>brand==="steel-sohar"?"index.html?branch=sohar":brand==="slv"?"slv.html?branch=qurum":"index.html?branch=qurum";
 const cat=()=>menu.find(c=>c.id===catId);
 const item=()=>cat()?.items.find(i=>i.id===itemId);

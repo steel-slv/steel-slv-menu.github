@@ -21,12 +21,12 @@ grant select on public.cafe_branches to anon,authenticated;
 drop policy if exists cafe_public_enabled_branches on public.cafe_branches;
 create policy cafe_public_enabled_branches on public.cafe_branches for select to anon,authenticated using (enabled);
 
--- Known phone numbers supplied by the owner. Qurum and Soor stay disabled until staff access is assigned.
+-- Known phone numbers supplied by the owner. Qurum and Sur stay disabled until staff access is assigned.
 -- NULL SLV phone means Steel-only branch. This is explicitly configurable in cafe_branches.
 insert into public.cafe_branches(id,name_en,name_ar,steel_whatsapp,slv_whatsapp,enabled,sort_order)
 values ('sohar','Sohar','صحار','96897522597',null,true,10),
        ('qurum','Qurum','القرم','96894950039','96894950039',false,20),
-       ('soor','Soor','صور','96897254100','96897254100',false,30)
+       ('soor','Sur','صور','96897254100','96897254100',false,30)
 on conflict(id) do update set
   name_en=excluded.name_en,name_ar=excluded.name_ar,steel_whatsapp=excluded.steel_whatsapp,slv_whatsapp=excluded.slv_whatsapp,sort_order=excluded.sort_order;
 

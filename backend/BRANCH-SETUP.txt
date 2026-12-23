@@ -2,18 +2,18 @@ STEEL / SLV THREE-BRANCH SETUP
 ==============================
 Sohar: Steel only, WhatsApp +968 97522597.
 Qurum: Steel and SLV, WhatsApp +968 94950039.
-Soor: Steel and SLV, WhatsApp +968 97254100.
+Sur: Steel and SLV, WhatsApp +968 97254100.
 Shared existing menu data, prices, images and menu administrator are preserved.
 
 1. In the existing Steel/SLV Supabase project, run backend/branch-migration.sql.
    This assigns unlabelled legacy calls to Sohar, replaces the old Sohar phone,
-   and adds the new branches. Qurum and Soor are initially disabled.
+   and adds the new branches. Qurum and Sur are initially disabled.
    Legacy branchless waiter calls are rejected after migration. Finish the
    setup and website rollout promptly; refresh all open menu/counter tabs.
 2. Run backend/activate-three-branches.sql after replacing OWNER_EMAIL with
    the exact existing authorized staff login email (do not add the actual
    user's email to the public repository). This assigns that one existing
-   staff login to all three branches and enables Qurum and Soor. It rejects
+   staff login to all three branches and enables Qurum and Sur. It rejects
    missing or unauthorized accounts rather than enabling unstaffed branches.
 3. Verify:
    select id,name_en,steel_whatsapp,slv_whatsapp,enabled from public.cafe_branches order by sort_order,id;

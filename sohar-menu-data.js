@@ -1,5 +1,5 @@
 // Separate Steel Sohar catalogue. Source: supplied Sohar menu PDF.
-// Shared Qurum/Soor menu remains in menu-data.js.
+// Shared Qurum/Sur menu remains in menu-data.js.
 window.STEEL_SOHAR_MENU = [
   {
     "id": "signature",

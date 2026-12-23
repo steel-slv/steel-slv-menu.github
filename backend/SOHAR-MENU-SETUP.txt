@@ -6,7 +6,7 @@ The existing Steel and SLV tables, branch numbers, waiter calls and staff are un
 After the web files deploy, the customer URL ?branch=sohar loads steel_sohar_menu,
 with its own local data backup if the network is unavailable. Other Steel branches
 still use steel_menu; SLV continues to use slv_menu. Admin: choose Steel — Sohar
-(independent), edit and publish. The other two choices remain shared Qurum & Soor.
+(independent), edit and publish. The other two choices remain shared Qurum & Sur.
 Existing matching images are reused and marked illustrative. Nine products have
 no matching picture confirmed and can be updated through admin.
 Do not rerun the original single-branch backend/setup.sql.
