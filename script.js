@@ -35,16 +35,19 @@
   const validPhone=/^[1-9]\d{7,14}$/.test(phone);
   // Use a native, user-activated link instead of assigning window.location. This
   // preserves the cart and lets browsers handle the WhatsApp app handoff directly.
+  let whatsappLink,whatsappAlternatives,alternateLink,copyOrder,copyStatus,manualCopy,manualText;
+  if(!isSlv){
   const previousSubmit=$("whatsapp-submit");
-  const whatsappLink=node("a",previousSubmit.className);
+  whatsappLink=node("a",previousSubmit.className);
   whatsappLink.id=previousSubmit.id;whatsappLink.href="#";whatsappLink.target="_blank";whatsappLink.rel="noopener noreferrer";
   whatsappLink.append(...previousSubmit.childNodes);previousSubmit.replaceWith(whatsappLink);
-  const whatsappAlternatives=node("div");whatsappAlternatives.hidden=true;whatsappAlternatives.style.cssText="margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;font-size:12px";
-  const alternateLink=node("a");alternateLink.href="#";alternateLink.style.cssText="color:#b8dfc9;text-decoration:underline;";
-  const copyOrder=node("button");copyOrder.type="button";copyOrder.style.cssText="color:#b8dfc9;background:none;border:0;text-decoration:underline;cursor:pointer;font:inherit;padding:0";
-  const copyStatus=node("p","order-disclaimer");copyStatus.hidden=true;copyStatus.setAttribute("role","status");
-  const manualCopy=node("div");manualCopy.hidden=true;const manualText=node("textarea","order-input");manualText.readOnly=true;manualText.rows=5;manualCopy.append(manualText);
+  whatsappAlternatives=node("div");whatsappAlternatives.hidden=true;whatsappAlternatives.style.cssText="margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;font-size:12px";
+  alternateLink=node("a");alternateLink.href="#";alternateLink.style.cssText="color:#b8dfc9;text-decoration:underline;";
+  copyOrder=node("button");copyOrder.type="button";copyOrder.style.cssText="color:#b8dfc9;background:none;border:0;text-decoration:underline;cursor:pointer;font:inherit;padding:0";
+  copyStatus=node("p","order-disclaimer");copyStatus.hidden=true;copyStatus.setAttribute("role","status");
+  manualCopy=node("div");manualCopy.hidden=true;manualText=node("textarea","order-input");manualText.readOnly=true;manualText.rows=5;manualCopy.append(manualText);
   whatsappAlternatives.append(alternateLink,copyOrder);whatsappLink.after(whatsappAlternatives,copyStatus,manualCopy);
+  }
   const orderCopy={
     en:{order:"Order",title:"Your order",subtitle:"Review items and select your service.",empty:"Your order is empty.",service:"Choose your service",table:"Table order",car:"Car order",name:"Customer name (optional)",namePh:"Your name",tableNumber:"Table number",tablePh:"Enter table number",carNumber:"Car plate / number",carPh:"Enter car plate or number",note:"Additional notes (optional)",notePh:"Any special requests",total:"Total",submit:"Submit order via WhatsApp",disclaimer:"WhatsApp opens with your order. Send the message to confirm with the café.",add:"+ Add",addOrder:"+ Add to order",view:"View order →",items:n=>n+" item"+(n===1?"":"s"),added:i=>i.en+" added to your order",close:"Close order",inc:"Increase quantity",dec:"Decrease quantity",missing:"Enter the table or car number.",noNumber:"Ordering number is not configured.",cartEmpty:"Add at least one item before submitting.",photo:"View photo"},
     ar:{order:"الطلب",title:"طلبك",subtitle:"راجع الأصناف واختر نوع الخدمة.",empty:"طلبك فارغ.",service:"اختر نوع الخدمة",table:"طلب للطاولة",car:"طلب للسيارة",name:"اسم العميل (اختياري)",namePh:"اسمك",tableNumber:"رقم الطاولة",tablePh:"أدخل رقم الطاولة",carNumber:"رقم السيارة / اللوحة",carPh:"أدخل رقم السيارة أو اللوحة",note:"ملاحظات إضافية (اختياري)",notePh:"أي طلبات خاصة",total:"الإجمالي",submit:"أرسل الطلب عبر واتساب",disclaimer:"سيفتح واتساب مع تفاصيل الطلب. أرسل الرسالة لتأكيد الطلب مع المقهى.",add:"+ إضافة",addOrder:"+ أضف للطلب",view:"عرض الطلب ←",items:n=>n+" صنف",added:i=>"تمت إضافة "+i.ar+" إلى طلبك",close:"إغلاق الطلب",inc:"زيادة الكمية",dec:"تقليل الكمية",missing:"أدخل رقم الطاولة أو السيارة.",noNumber:"رقم الطلبات غير مُعد.",cartEmpty:"أضف صنفًا واحدًا على الأقل قبل الإرسال.",photo:"عرض الصورة"}
@@ -85,7 +88,7 @@
     $("front-location-label").textContent=car?t.carNumber:t.tableNumber;
     $("front-location").placeholder=car?t.carNumber:t.tableNumber;
     $("front-car").checked=car;$("front-table").checked=!car;
-    refreshWhatsAppLinks();
+    if(!isSlv)refreshWhatsAppLinks();
   }
   function orderError(text){$("order-error").textContent=text;$("order-error").hidden=!text;}
   function renderOrder(){
@@ -106,7 +109,7 @@
       line.append(name,controls,node("strong","cart-price",amount(units(item.price)*q)));
       $("cart-items").append(line);
     }
-    refreshWhatsAppLinks();
+    if(isSlv)$("whatsapp-submit").disabled=!count||!validPhone;else refreshWhatsAppLinks();
     if(!activeBranch)orderError(lang==="ar"?"اختر الفرع أولاً.":"Choose a branch first.");else if(!validPhone)orderError(t.noNumber);else orderError("");
   }
   function updateOrderLanguage(){
@@ -118,8 +121,8 @@
     $("note-label").textContent=t.note;$("order-note").placeholder=t.notePh;
     $("total-label").textContent=t.total;$("whatsapp-label").textContent=t.submit;
     $("order-disclaimer").textContent=t.disclaimer;$("dock-action").textContent=t.view;
-    alternateLink.textContent=lang==="ar"?"رابط واتساب بديل":"Alternate WhatsApp link";
-    copyOrder.textContent=lang==="ar"?"نسخ الطلب":"Copy order text";
+    if(!isSlv){alternateLink.textContent=lang==="ar"?"رابط واتساب بديل":"Alternate WhatsApp link";
+    copyOrder.textContent=lang==="ar"?"نسخ الطلب":"Copy order text";}
     $("order-close").setAttribute("aria-label",t.close);$("photo-add").textContent=t.addOrder;
     $("front-order-title").textContent=lang==="ar"?"اطلب الآن":"Place your order";
     $("front-order-subtitle").textContent=lang==="ar"?"اختر الطلب للطاولة أو السيارة":"Choose table or car service";
@@ -176,6 +179,7 @@
     // Do not call window.open(), await a request or clear the cart here.
     // Let the link's native browser action open WhatsApp.
   }
+  if(!isSlv){
   whatsappLink.addEventListener("click",followWhatsApp);
   alternateLink.addEventListener("click",followWhatsApp);
   copyOrder.addEventListener("click",async()=>{
@@ -190,9 +194,12 @@
     }
     copyStatus.hidden=false;
   });
+  }
   function submitOrder(e){
     e.preventDefault();
-    if(validateOrder())whatsappLink.click();
+    if(!validateOrder())return;
+    if(isSlv){window.location.href="https://wa.me/"+phone+"?text="+encodeURIComponent(makeOrderMessage());return;}
+    whatsappLink.click();
   }
   loadCart();
   $("header-cart").onclick=()=>openOrder($("header-cart"));
@@ -208,9 +215,9 @@
   }
   $("front-table").addEventListener("change",()=>setFrontService("table"));
   $("front-car").addEventListener("change",()=>setFrontService("car"));
-  $("front-location").addEventListener("input",()=>{$("order-location").value=$("front-location").value;refreshWhatsAppLinks();});
+  $("front-location").addEventListener("input",()=>{$("order-location").value=$("front-location").value;if(!isSlv)refreshWhatsAppLinks();});
   $("order-location").addEventListener("input",()=>{$("front-location").value=$("order-location").value;});
-  $("order-form").addEventListener("input",refreshWhatsAppLinks);
+  if(!isSlv)$("order-form").addEventListener("input",refreshWhatsAppLinks);
   $("front-view").onclick=()=>openOrder($("front-view"));
   $("order-form").addEventListener("submit",submitOrder);
   $("photo-add").onclick=()=>{if(activePhotoItem)addItem(activePhotoItem);};
