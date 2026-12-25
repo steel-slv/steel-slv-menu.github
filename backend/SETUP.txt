@@ -9,7 +9,9 @@ is connected yet. Do not publish secret keys in a public GitHub project.
    and the waiter-call system. Existing published Steel/SLV rows are preserved;
    review your old published menu after connecting.
 3. In Authentication > Users, create your staff user(s) with secure passwords.
-   Do not enable public staff registration. In SQL Editor, run the statements
+   Do not enable public staff registration unless the optional owner-approval
+   workflow is installed (see backend/WAITER-REGISTRATION.txt). For manually
+   managed menu staff, in SQL Editor, run the statements
    in backend/authorize-staff.sql after replacing the placeholder with each
    exact staff email. Verify the email appears in the result.
 4. In Project Settings / API Keys, copy your project URL and PUBLIC publishable
