@@ -1,0 +1,67 @@
+STEEL + SLV — SELF-REGISTRATION WITH OWNER APPROVAL
+=================================================
+
+Existing waiter counter and branch assignments remain unchanged until you approve staff.
+No changes are required to the customer menus or WhatsApp ordering.
+
+BEFORE STARTING
+Use the SAME live Supabase project as backend-config.js. Do not create a new project.
+Confirm the existing multi-branch waiter system is working. Do not rerun the older
+branch migration on a live project: it contains original branch seed data.
+Do not publish secret keys, tokens, staff passwords or personal emails in GitHub.
+
+ACTIVATE IN SUPABASE (ONE TIME)
+1. SQL Editor: open a new query, paste all of backend/waiter-registration.sql and run it.
+   This creates the approval records and restricted RPCs. It does not change any
+   existing waiter calls, phone numbers, staff assignments, or menu privileges.
+2. Authentication > Users: use your EXISTING verified owner account, or create and
+   verify your own owner account. In a NEW SQL Editor query paste
+   backend/authorize-waiter-owner.sql, replace REPLACE_WITH_OWNER_EMAIL with the
+   exact verified owner email IN SUPABASE ONLY, then run it. Do not edit the public
+   GitHub file with your personal email. Confirm registration_enabled = true.
+3. Authentication > Sign In / Providers: keep Email enabled, allow new users to sign
+   up, and KEEP Confirm email on. Do not grant waiters menu-admin or project access.
+   Use strong authentication settings and configure Auth email delivery for staff.
+4. Authentication > URL Configuration: make sure your website Site URL is correct
+   and add the exact email-confirmation redirect URL:
+   https://steel-slv.github.io/steel-slv-menu.github/counter.html
+   Verify the email link opens that counter URL. Do not allow arbitrary redirect URLs.
+5. On your phone or a private/incognito browser, open counter.html, choose Create
+   staff account, enter a new staff name/email/password and branch. Verify the email,
+   then sign in. Check that the status says Waiting for owner approval and NO
+   waiter requests are accessible yet.
+6. In a separate browser, sign in at the owner panel with the owner account:
+   https://steel-slv.github.io/steel-slv-menu.github/staff.html
+   Approve the request and select the correct branch. Check staff can access only
+   that branch; test reject/disable, and verify menu editing is not available to
+   waiter-only accounts. All account emails/IDs and Auth password hashes are stored
+   by Supabase; the approval table stores profile and review state, not passwords.
+
+OPERATING
+- New staff may have ONE assigned branch. Approve again to change branch.
+- Reject a pending request or disable approved access. Disabling removes branch
+  membership, not the Auth account/history. A rejected/disabled user cannot reset
+  their approval by registering again. Owners may later reapprove explicitly.
+- Existing manually assigned waiter accounts continue working and are intentionally
+  not imported into the new registration list. Manage these legacy accounts by
+  their existing backend branch assignment procedure.
+- The owner panel is not a shortcut to menu admin. The owner allowlist is separate
+  from cafe_staff (menu editors) and cafe_branch_staff (waiters). Only verified
+  owner IDs in cafe_waiter_owners may approve, disable or view staff registrations.
+- Sign out on shared devices. Keep one active counter per branch with audio enabled.
+- If the registration button is missing, verify the migration/owner seed succeeded
+  and refresh. If signup is disabled or verification mail fails, check your Supabase
+  Auth settings and email delivery. Registration becomes pending after the new
+  account verifies its email and signs in. Until the backend is set up, the new
+  registration button stays hidden and normal staff sign-in remains available.
+
+SECURITY NOTES
+Email confirmation, strong passwords and correct redirect URLs are important. If
+signup spam becomes an issue, configure rate limits/CAPTCHA in your Supabase Auth
+settings before expanding access. Do not save raw passwords; Supabase handles Auth.
+Only share registered-user details with authorized management.
+
+ROLLBACK
+To hide new registration while preserving records, turn off new Auth signups in
+Supabase; remove the registration UI/script references from counter.html if needed.
+Do not delete Auth users or branch memberships simply to roll back the interface.
