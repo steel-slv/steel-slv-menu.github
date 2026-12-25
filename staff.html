@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b0b0c">
+<title>Steel &amp; SLV | Staff Approvals</title>
+<link rel="icon" href="assets/icons/steel-favicon.png" type="image/png">
+<link rel="stylesheet" href="counter.css?v=staff1">
+<script defer src="backend-config.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="staff.js?v=staff1"></script>
+</head><body>
+<header class="top"><div class="brand"><img src="Pictures/steel-app-icon-192.png" alt="Steel"><span class="brand-divider"></span><img src="assets/slv/slv-logo.webp" alt="SLV Pizzeria"></div><div class="nav"><a href="counter.html">Waiter counter</a><button id="logout" hidden>Sign out</button></div></header>
+<main>
+<section id="login-panel" class="panel login" hidden>
+<h1>Owner sign in</h1><p>Approve staff registrations and assign branch access.</p>
+<form id="login"><label>Email<input type="email" id="email" autocomplete="username" required></label><label>Password<input type="password" id="password" autocomplete="current-password" required></label><button class="primary" type="submit">Sign in</button></form>
+</section>
+<p id="message" role="status" aria-live="polite"></p>
+<section id="staff-panel" class="panel staff-panel" hidden>
+<div class="staff-toolbar"><h1>Staff management</h1><button id="refresh">Refresh</button></div>
+<p class="staff-owner-note">Only verified new staff registrations appear here. Approving or disabling affects waiter access, not menu editing.</p>
+<div class="stats"><div class="stat"><span>Pending</span><strong id="pending-count">0</strong></div><div class="stat"><span>Approved</span><strong id="approved-count">0</strong></div></div>
+<div id="staff-list" class="staff-list" aria-live="polite"></div>
+<div id="staff-empty" class="empty" hidden>No staff registrations yet.</div>
+</section>
+</main></body></html>
