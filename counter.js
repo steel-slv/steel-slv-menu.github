@@ -77,10 +77,15 @@
    stop();
    const {data:{session},error}=await client.auth.getSession();if(error)throw error;
    $("login-panel").hidden=!!session;$("logout").hidden=!session;
+   window.CAFE_WAITER_SIGNUP?.sessionChanged(session);
    if(!session)return;
    const access=await client.rpc("cafe_counter_branches");if(access.error){msg("Branch access is not configured. Complete the branch database migration and reload.",true);return;}
    const permitted=(access.data||[]).filter(x=>x&&typeof x.id==="string"&&/^[a-z0-9][a-z0-9-]{0,49}$/.test(x.id)&&typeof x.name_en==="string");
-   if(!permitted.length){msg("This account has no assigned waiter branch. Ask the owner to grant branch access.",true);return;}
+   if(!permitted.length){
+     const handled=await window.CAFE_WAITER_SIGNUP?.showPending(session);
+     if(!handled)msg("This account has no assigned waiter branch. Ask the owner to grant branch access.",true);
+     return;
+   }
    const requested=new URLSearchParams(location.search).get("branch");
    const picker=$("counter-branch-options");picker.replaceChildren();
    for(const b of permitted){
@@ -107,7 +112,8 @@
    if(!config.url||!config.publishableKey){$("setup").hidden=false;return;}
    if(!window.supabase)throw Error("Could not load Supabase. Check your internet connection.");
    if(new URL(config.url).protocol!=="https:")throw Error("Use your HTTPS Supabase project URL.");
-   client=window.supabase.createClient(config.url,config.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:"steel-admin-auth"}});
+   client=window.supabase.createClient(config.url,config.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"steel-admin-auth"}});
+   window.CAFE_WAITER_SIGNUP?.init(client,authorize,msg);
    await authorize();
    client.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"&&authorized)setTimeout(()=>authorize().catch(e=>msg(e.message,true)),0);});
  }
