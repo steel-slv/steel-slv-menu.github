@@ -10,14 +10,14 @@
   const lang=()=>document.documentElement.lang==="ar"?"ar":"en";
   const state={branches:[],selected:null,error:false};
   const serves=(b,brand)=>!!b&&phoneOK(b[brand==="slv"?"slv_whatsapp":"steel_whatsapp"]);
-  const strings={en:{title:"Choose your branch",selected:"Your branch",choose:"Select your location before ordering or calling a waiter.",change:"Change branch",loading:"Loading branches…",error:"Branch connections are unavailable. Please refresh or ask staff.",invalid:"This branch does not offer this menu. Choose an available branch or switch back to Steel."},ar:{title:"اختر الفرع",selected:"الفرع الحالي",choose:"اختر موقعك قبل الطلب أو استدعاء النادل.",change:"تغيير الفرع",loading:"جارٍ تحميل الفروع…",error:"الاتصال بالفروع غير متاح. يرجى تحديث الصفحة أو سؤال الموظفين.",invalid:"هذه القائمة غير متوفرة في هذا الفرع. اختر فرعًا آخر أو ارجع إلى قائمة ستيل."}};
+  const strings={en:{title:"Choose your branch",selected:"Your branch",choose:"Select your location to call a waiter.",change:"Change branch",loading:"Loading branches…",error:"Branch connections are unavailable. Please refresh or ask staff.",invalid:"This branch does not offer this menu. Choose an available branch or switch back to Steel."},ar:{title:"اختر الفرع",selected:"الفرع الحالي",choose:"اختر موقعك لاستدعاء النادل.",change:"تغيير الفرع",loading:"جارٍ تحميل الفروع…",error:"الاتصال بالفروع غير متاح. يرجى تحديث الصفحة أو سؤال الموظفين.",invalid:"هذه القائمة غير متوفرة في هذا الفرع. اختر فرعًا آخر أو ارجع إلى قائمة ستيل."}};
   function branchName(b,code=lang()){return code==="ar"?b.name_ar:b.name_en;}
   function urlFor(branch){
     const q=new URLSearchParams();
     q.set("branch",branch);
     if(lang()==="ar")q.set("lang","ar");
     // A generic table QR can retain its number when the customer first chooses a branch.
-    // Changing an already specified branch always clears the previous table/car context.
+    // Changing an already specified branch always clears the previous table context.
     const table=params.get("table");
     if(!requested&&table&&/^\d{1,3}$/.test(table)&&Number(table)>=1&&Number(table)<=100)q.set("table",String(Number(table)));
     return page+"?"+q.toString();

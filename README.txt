@@ -8,8 +8,8 @@ Setup: backend/SETUP.txt
 WHAT IS INCLUDED
 - Original Steel design, video banner path, 51 menu items and real image paths.
 - Supplied SLV logo plus 18 items in five categories from the provided PDF.
-- Both brands: search, English/Arabic, table/car ordering, number input,
-  item quantities, photo view, total in OMR and shared WhatsApp order number.
+- Both brands: menu-only browsing, search, English/Arabic, product photos,
+  OMR prices and table-number waiter calls. No cart or WhatsApp checkout.
 - Menu switch in the banner; table QR parameters carried between brands.
 - Call waiter: 1–100 table numbers, staff-only shared counter dashboard,
   golden/silver dark styling, bell and spoken brand/table numbers, accept,

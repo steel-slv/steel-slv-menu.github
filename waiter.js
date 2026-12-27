@@ -6,8 +6,8 @@
  const config=window.STEEL_BACKEND_CONFIG||{},brand=document.body.dataset.brand==="slv"?"slv":"steel";
  const branch=await (window.CAFE_BRANCHES?.ready||Promise.resolve(null));
  const copy={
- en:{choose:"Select a branch before calling a waiter.",button:"Call waiter",hint:"Enter your table number to request service.",table:"Select Table order and enter a table number from 1 to 100.",sending:"Sending your request…",sent:"Waiter requested for table ",already:"A waiter request is already active for table ",cooldown:"Please wait before calling again.",error:"Could not send the request. Please ask a staff member directly.",unavailable:"Waiter calling is not connected. Please ask staff directly."},
- ar:{choose:"اختر الفرع قبل استدعاء النادل.",button:"اطلب النادل",hint:"أدخل رقم الطاولة لطلب الخدمة.",table:"اختر طلب الطاولة وأدخل رقمًا من 1 إلى 100.",sending:"جارٍ إرسال طلبك…",sent:"تم طلب النادل للطاولة ",already:"يوجد طلب نشط للطاولة ",cooldown:"يرجى الانتظار قبل إعادة الطلب.",error:"تعذر إرسال الطلب. يرجى التواصل مع الموظفين مباشرة.",unavailable:"خدمة نداء النادل غير متصلة. يرجى التواصل مع الموظفين."}};
+ en:{choose:"Select a branch before calling a waiter.",button:"Call waiter",hint:"Enter your table number to request service.",table:"Enter a table number from 1 to 100.",sending:"Sending your request…",sent:"Waiter requested for table ",already:"A waiter request is already active for table ",cooldown:"Please wait before calling again.",error:"Could not send the request. Please ask a staff member directly.",unavailable:"Waiter calling is not connected. Please ask staff directly."},
+ ar:{choose:"اختر الفرع قبل استدعاء النادل.",button:"اطلب النادل",hint:"أدخل رقم الطاولة لطلب الخدمة.",table:"أدخل رقم الطاولة من ١ إلى ١٠٠.",sending:"جارٍ إرسال طلبك…",sent:"تم طلب النادل للطاولة ",already:"يوجد طلب نشط للطاولة ",cooldown:"يرجى الانتظار قبل إعادة الطلب.",error:"تعذر إرسال الطلب. يرجى التواصل مع الموظفين مباشرة.",unavailable:"خدمة نداء النادل غير متصلة. يرجى التواصل مع الموظفين."}};
  let message=[branch?"hint":"choose",""],busy=false,waitUntil=0;
  const lang=()=>document.documentElement.lang==="ar"?"ar":"en";
  function show(key,state="",suffix=""){message=[key,suffix];status.dataset.state=state;render();}
@@ -15,12 +15,11 @@
  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
  const reset=()=>{if(!busy)show(branch?"hint":"choose");};
  $("front-location").addEventListener("input",reset);
- $("front-car").addEventListener("change",reset);$("front-table").addEventListener("change",reset);
  button.addEventListener("click",async()=>{
    if(busy||Date.now()<waitUntil)return;
    if(!branch){show("choose","error");window.CAFE_BRANCHES?.focus();return;}
    const value=$("front-location").value.trim().replace(/[٠-٩]/g,x=>"٠١٢٣٤٥٦٧٨٩".indexOf(x)).replace(/[۰-۹]/g,x=>"۰۱۲۳۴۵۶۷۸۹".indexOf(x));
-   if(!$("front-table").checked||!/^\d{1,3}$/.test(value)||Number(value)<1||Number(value)>100){show("table","error");$("front-location").focus();return;}
+   if(!/^\d{1,3}$/.test(value)||Number(value)<1||Number(value)>100){show("table","error");$("front-location").focus();return;}
    if(!config.url||!config.publishableKey){show("unavailable","error");return;}
    const table=Number(value);
    busy=true;show("sending");
